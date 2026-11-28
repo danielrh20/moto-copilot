@@ -16,7 +16,7 @@ const styles: Record<UrgencyBadgeStatus, string> = {
   ok: "border-[#9BD94A]/30 bg-[#9BD94A]/15 text-[#C2ED8F]",
 };
 
-const labels: Record<UrgencyBadgeStatus, string> = {
+export const URGENCY_LABEL: Readonly<Record<UrgencyBadgeStatus, string>> = {
   overdue: "Vencido",
   urgent: "Urgente",
   soon: "Próximo",
@@ -33,7 +33,7 @@ export function Badge({ status, label, className, ...props }: BadgeProps) {
       )}
       {...props}
     >
-      {label ?? labels[status]}
+      {label ?? URGENCY_LABEL[status]}
     </span>
   );
 }

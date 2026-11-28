@@ -1,9 +1,10 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { Suspense, type ReactNode } from "react";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
-export async function AuthGuard() {
+async function RequireSession() {
   await connection();
 
   if (hasSupabaseEnv()) {
@@ -16,4 +17,13 @@ export async function AuthGuard() {
   }
 
   return null;
+}
+
+export function AuthGuard({ children }: { readonly children: ReactNode }) {
+  return (
+    <Suspense fallback={null}>
+      <RequireSession />
+      {children}
+    </Suspense>
+  );
 }

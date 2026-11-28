@@ -42,6 +42,7 @@ Este archivo evita que los agentes conviertan suposiciones en requisitos.
 22. Flujo de trabajo: PLAN → APROBACIÓN → BUILD → QA → REVIEW.
 23. Agentes `frontend`, `backend` y `database` se crean en fase BUILD; `big-pickle` por defecto, `beam-free` para QA/logs y modelo con visión solo para revisar referencias PNG.
 24. MCP: Context7 inmediato; Supabase MCP read-only cuando exista `project_ref` de DEV; GitHub y Playwright diferidos.
+25. Home público en modo invitado: sin sesión se muestra saludo genérico y las acciones abren un bottom-sheet de login/registro sin redirigir de inmediato. Historial, Mi moto y Ajustes siguen protegidos por `AuthGuard` en servidor; la seguridad de datos permanece en RLS y autorización server-side.
 
 ## Pendiente residual
 - Nombre definitivo, logo y tono de marca.

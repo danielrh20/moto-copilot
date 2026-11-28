@@ -27,6 +27,8 @@ Debe comunicar:
 
 No mostrar valores inventados o placeholders como si fueran datos reales.
 
+Flujo invitado (sin sesión): el Home es visible con el saludo "Hola Motero 👋" y el subtítulo "¿Aún no tienes tu moto registrada?". Las acciones de registro abren un bottom-sheet con opciones de Login/Registro; no se redirige automáticamente. Las rutas privadas siguen exigiendo sesión.
+
 ## Flujo 4 — Actualizar kilometraje
 1. Abrir formulario/modal.
 2. Mostrar lectura actual.
