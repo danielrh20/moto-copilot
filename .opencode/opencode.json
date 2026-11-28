@@ -1,0 +1,74 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "opencode/big-pickle",
+  "default_agent": "build",
+  "timezone": "America/Bogota",
+  "plugins": ["@auron-labs/opencode-impeccable@0.5.0"],
+  "agents": {
+    "build": {
+      "model": "opencode/big-pickle",
+      "description": "Implementación por defecto de Moto Copilot."
+    },
+    "plan": {
+      "model": "opencode/big-pickle",
+      "description": "Planificación y revisión de decisiones antes de implementar."
+    },
+    "general": {
+      "model": "opencode/big-pickle",
+      "description": "Tareas transversales y investigación acotada."
+    },
+    "explore": {
+      "model": "opencode/big-pickle",
+      "description": "Exploración rápida del código y documentación."
+    },
+    "architect": {
+      "model": "opencode/big-pickle",
+      "description": "Diseño técnico y división en tareas verificables.",
+      "mode": "subagent"
+    },
+    "frontend": {
+      "model": "opencode/big-pickle",
+      "description": "Infraestructura UI, design system y componentes cuando sean aprobados.",
+      "mode": "subagent"
+    },
+    "backend": {
+      "model": "opencode/big-pickle",
+      "description": "Autenticación, clientes Supabase y límites servidor/cliente.",
+      "mode": "subagent"
+    },
+    "database": {
+      "model": "opencode/big-pickle",
+      "description": "Migraciones SQL, RLS, triggers y tipos de persistencia.",
+      "mode": "subagent"
+    },
+    "qa": {
+      "model": "opencode/beam-free",
+      "description": "Pruebas, logs y revisión de criterios de aceptación.",
+      "mode": "subagent"
+    },
+    "reviewer": {
+      "model": "opencode/big-pickle",
+      "description": "Revisión independiente de calidad, seguridad y regresiones.",
+      "mode": "subagent"
+    }
+  },
+  "permission": {
+    "*": "allow",
+    "bash": {
+      "*": "allow",
+      "git push*": "ask",
+      "*supabase db push*": "ask",
+      "*vercel deploy*": "ask"
+    }
+  },
+  "mcp": {
+    "servers": {
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp",
+        "enabled": true,
+        "timeout": 10000
+      }
+    }
+  }
+}

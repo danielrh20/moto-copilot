@@ -1,0 +1,9 @@
+export const AVG_KM_WINDOW_DAYS = 30;
+export const AVG_KM_MIN_READINGS = 2;
+export const URGENT_DAYS = 7;
+export const URGENT_KM = 100;
+export const PROXIMO_DAYS = 30;
+export const SCORE_BASE = 100;
+export const OVERDUE_PENALTY = 10;
+export const URGENT_PENALTY = 5;
+export const SCORE_FLOOR = 0;
