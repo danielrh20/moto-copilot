@@ -68,7 +68,8 @@ export function KmUpdateModal({
     >
       <form onSubmit={handleSubmit} className="mt-6 space-y-5">
         <BigInput
-          label="Nuevo kilometraje"
+          label="Kilometraje"
+          type="number"
           value={km}
           onChange={(event) => setKm(event.target.value)}
           hint={`Lectura actual: ${currentKm} km`}
@@ -79,15 +80,14 @@ export function KmUpdateModal({
           disabled={saving}
         />
         <BigInput
-          label="Fecha de la lectura"
-          type="text"
+          label="Fecha"
+          type="date"
           value={fecha}
           onChange={(event) => setFecha(event.target.value)}
-          hint="YYYY-MM-DD · hora de Bogotá"
-          placeholder="YYYY-MM-DD"
+          hint="Hoy por defecto"
           error={errorFor("fecha")}
-          maxLength={10}
           disabled={saving}
+          className="text-xl [color-scheme:dark]"
         />
         {field === "general" && error !== null && (
           <p role="alert" className="text-sm text-[#FF5D5D]">

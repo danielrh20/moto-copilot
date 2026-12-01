@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { BigInput } from "@/components/ui/BigInput";
 import { GlassCard } from "@/components/ui/GlassCard";
@@ -7,6 +8,7 @@ import { PillButton } from "@/components/ui/PillButton";
 import { createMoto } from "@/features/motorcycles/actions";
 
 export function CreateMotoForm() {
+  const router = useRouter();
   const [marca, setMarca] = useState("");
   const [modelo, setModelo] = useState("");
   const [anio, setAnio] = useState("");
@@ -43,7 +45,11 @@ export function CreateMotoForm() {
 
       if (result.error !== null) {
         setError(result.error);
+        return;
       }
+
+      router.replace("/home");
+      router.refresh();
     } catch {
       setError("No se pudo guardar la moto");
     } finally {

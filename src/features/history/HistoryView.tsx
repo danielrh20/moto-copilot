@@ -1,7 +1,7 @@
 "use client";
 
-import { ClipboardList, Plus } from "lucide-react";
-import { useState } from "react";
+import { ClipboardList, Download, Plus } from "lucide-react";
+import { useMemo, useState } from "react";
 import { Header } from "@/components/layout/Header";
 import { MaintenanceLogModal } from "@/components/modals/MaintenanceLogModal";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -11,14 +11,25 @@ import { PillButton } from "@/components/ui/PillButton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { getMaintenanceMeta } from "@/features/dashboard/maintenanceMeta";
 import { useReferenceDate } from "@/features/dashboard/useReferenceDate";
-import {
-  HISTORY_FILTERS,
-  matchesHistoryFilter,
-  type HistoryFilter,
-} from "./filters";
-import { formatHistoryDate } from "./formatDate";
+import { MAINTENANCE_TYPE_IDS } from "@/features/motorcycles/maintenanceTypes";
 import { useMaintenanceLogs } from "@/hooks/useMaintenanceLogs";
 import { useMoto } from "@/hooks/useMoto";
+import { cn } from "@/lib/utils/cn";
+import { formatHistoryDate } from "./formatDate";
+
+type TypeFilter = "todo" | (typeof MAINTENANCE_TYPE_IDS)[number];
+type DateFilter = "todo" | "mes" | "anio";
+
+const DATE_FILTERS: ReadonlyArray<{ readonly id: DateFilter; readonly label: string }> = [
+  { id: "todo", label: "Todo" },
+  { id: "mes", label: "Este mes" },
+  { id: "anio", label: "Este año" },
+];
+
+const TYPE_FILTERS: ReadonlyArray<{ readonly id: TypeFilter; readonly label: string }> = [
+  { id: "todo", label: "Todo" },
+  ...MAINTENANCE_TYPE_IDS.map((id) => ({ id, label: getMaintenanceMeta(id).nombre })),
+];
 
 const costFormatter = new Intl.NumberFormat("es-CO", {
   style: "currency",
@@ -26,20 +37,33 @@ const costFormatter = new Intl.NumberFormat("es-CO", {
   maximumFractionDigits: 0,
 });
 
+function matchesDateFilter(fecha: string, filter: DateFilter, referenceDate: string): boolean {
+  if (filter === "todo") return true;
+  if (filter === "mes") return fecha.slice(0, 7) === referenceDate.slice(0, 7);
+  return fecha.slice(0, 4) === referenceDate.slice(0, 4);
+}
+
 export function HistoryView() {
   const logsState = useMaintenanceLogs();
   const motoState = useMoto();
   const referenceDate = useReferenceDate();
-  const [filter, setFilter] = useState<HistoryFilter>("todo");
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>("todo");
+  const [dateFilter, setDateFilter] = useState<DateFilter>("todo");
   const [modalOpen, setModalOpen] = useState(false);
 
   const loading = logsState.loading || motoState.loading || referenceDate === null;
   const error = logsState.error ?? motoState.error;
-  const logs = logsState.data ?? [];
-  const filteredLogs = logs.filter((log) =>
-    matchesHistoryFilter(log.tipo, filter),
-  );
+  const logs = useMemo(() => logsState.data ?? [], [logsState.data]);
   const currentKm = motoState.data?.km_actual ?? 0;
+
+  const filteredLogs = useMemo(() => {
+    if (referenceDate === null) return [];
+    return logs.filter(
+      (log) =>
+        (typeFilter === "todo" || log.tipo === typeFilter) &&
+        matchesDateFilter(log.fecha, dateFilter, referenceDate),
+    );
+  }, [logs, typeFilter, dateFilter, referenceDate]);
 
   function handleRefresh() {
     logsState.refresh();
@@ -51,22 +75,13 @@ export function HistoryView() {
       <>
         <Header title="Historial" />
         <div className="space-y-3" role="status" aria-label="Cargando historial">
-          <div className="flex gap-2 overflow-hidden pb-1" aria-hidden="true">
+          <div className="flex gap-2 overflow-hidden pb-1">
             <Skeleton className="h-10 w-20 rounded-full" />
             <Skeleton className="h-10 w-24 rounded-full" />
             <Skeleton className="h-10 w-24 rounded-full" />
-            <Skeleton className="h-10 w-24 rounded-full" />
-            <Skeleton className="h-10 w-24 rounded-full" />
-            <Skeleton className="h-10 w-24 rounded-full" />
           </div>
-          <div className="space-y-3 border-l border-white/10 pl-5">
-            {[0, 1, 2].map((item) => (
-              <div key={item} className="relative">
-                <span className="absolute -left-[26px] top-7 h-2 w-2 rounded-full bg-white/10" />
-                <Skeleton className="h-32 rounded-3xl" />
-              </div>
-            ))}
-          </div>
+          <Skeleton className="h-32 rounded-3xl" />
+          <Skeleton className="h-32 rounded-3xl" />
         </div>
       </>
     );
@@ -90,72 +105,85 @@ export function HistoryView() {
       <Header
         title="Historial"
         action={
-          <PillButton
-            variant="secondary"
-            className="gap-1 px-4 text-xs"
-            onClick={() => setModalOpen(true)}
-          >
-            <Plus size={15} />
-            Registrar
-          </PillButton>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              aria-label="Exportar historial"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-[#929894] transition-colors hover:bg-white/10 hover:text-[#F5F5F5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1EB1D]"
+            >
+              <Download size={18} strokeWidth={1.8} aria-hidden="true" />
+            </button>
+            <PillButton variant="secondary" className="gap-1 px-4 text-xs" onClick={() => setModalOpen(true)}>
+              <Plus size={15} aria-hidden="true" />
+              Registrar
+            </PillButton>
+          </div>
         }
       />
-      <div className="flex gap-2 overflow-x-auto pb-1">
-        {HISTORY_FILTERS.map((option) => (
-          <PillButton
-            key={option.id}
-            type="button"
-            variant={filter === option.id ? "primary" : "secondary"}
-            aria-pressed={filter === option.id}
-            className="shrink-0 px-4 text-xs"
-            onClick={() => setFilter(option.id)}
-          >
-            {option.label}
-          </PillButton>
-        ))}
+
+      <div className="space-y-3">
+        <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filtrar por fecha">
+          {DATE_FILTERS.map((option) => {
+            const active = dateFilter === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setDateFilter(option.id)}
+                className={cn(
+                  "shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1EB1D]",
+                  active ? "border-[#C1EB1D] bg-[#C1EB1D]/10 text-[#C1EB1D]" : "border-white/10 bg-white/5 text-[#929894] hover:bg-white/10",
+                )}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filtrar por tipo">
+          {TYPE_FILTERS.map((option) => {
+            const active = typeFilter === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setTypeFilter(option.id)}
+                className={cn(
+                  "shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1EB1D]",
+                  active ? "border-[#C1EB1D] bg-[#C1EB1D]/10 text-[#C1EB1D]" : "border-white/10 bg-white/5 text-[#929894] hover:bg-white/10",
+                )}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
+
       {filteredLogs.length === 0 ? (
         <EmptyState
           icon={ClipboardList}
-          title={
-            logs.length === 0
-              ? "Aún no hay mantenimientos registrados"
-              : "No hay registros para este filtro"
-          }
-          description={
-            logs.length === 0
-              ? "Registra el primero para empezar tu historial."
-              : "Prueba con otro filtro para ver tus registros."
-          }
-          action={
-            logs.length === 0
-              ? {
-                  label: "Registrar el primer mantenimiento",
-                  onClick: () => setModalOpen(true),
-                }
-              : undefined
-          }
+          title={logs.length === 0 ? "Aún no hay mantenimientos registrados" : "No hay registros para este filtro"}
+          description={logs.length === 0 ? "Registra el primero para empezar tu historial." : "Prueba con otro filtro para ver tus registros."}
+          action={logs.length === 0 ? { label: "Registrar el primer mantenimiento", onClick: () => setModalOpen(true) } : undefined}
         />
       ) : (
         <div className="space-y-3 border-l border-white/10 pl-5">
           {filteredLogs.map((log) => {
             const { nombre, Icon } = getMaintenanceMeta(log.tipo);
-
             return (
               <div key={log.id} className="relative">
                 <span className="absolute -left-[26px] top-7 h-2 w-2 rounded-full bg-[#C1EB1D]" />
                 <GlassCard className="p-5">
-                  <p className="text-2xl font-bold text-[#F5F5F5]">
-                    {formatHistoryDate(log.fecha)}
-                  </p>
+                  <p className="text-xl font-bold text-[#F5F5F5]">{formatHistoryDate(log.fecha)}</p>
                   <div className="mt-3 flex items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5">
-                        <Icon
-                          size={19}
-                          strokeWidth={1.8}
-                          className="text-[#C1EB1D]"
-                        />
+                        <Icon size={19} strokeWidth={1.8} className="text-[#C1EB1D]" aria-hidden="true" />
                       </span>
                       <p className="truncate font-bold">{nombre}</p>
                     </div>
@@ -163,20 +191,15 @@ export function HistoryView() {
                       {log.km} km
                     </span>
                   </div>
-                  {log.costo !== null && (
-                    <p className="mt-3 text-sm text-[#929894]">
-                      Costo: {costFormatter.format(log.costo)}
-                    </p>
-                  )}
-                  {log.notas !== null && log.notas !== "" && (
-                    <p className="mt-2 text-sm text-[#929894]">{log.notas}</p>
-                  )}
+                  {log.costo !== null && <p className="mt-3 text-sm text-[#929894]">Costo: {costFormatter.format(log.costo)}</p>}
+                  {log.notas !== null && log.notas !== "" && <p className="mt-2 text-sm text-[#929894]">{log.notas}</p>}
                 </GlassCard>
               </div>
             );
           })}
         </div>
       )}
+
       {modalOpen && (
         <MaintenanceLogModal
           currentKm={currentKm}

@@ -1,3 +1,5 @@
+import type { MotoUso } from "@/domain/motorcycle/uso";
+
 export type Json =
   | string
   | number
@@ -49,6 +51,7 @@ export interface Database {
           placa: string | null;
           km_actual: number;
           km_updated_at: string;
+          uso: MotoUso | null;
           soat_expira: string | null;
           tecno_expira: string | null;
           created_at: string;
@@ -62,6 +65,7 @@ export interface Database {
           placa?: string | null;
           km_actual?: number;
           km_updated_at?: string;
+          uso?: MotoUso | null;
           soat_expira?: string | null;
           tecno_expira?: string | null;
           created_at?: string;
@@ -75,6 +79,7 @@ export interface Database {
           placa?: string | null;
           km_actual?: number;
           km_updated_at?: string;
+          uso?: MotoUso | null;
           soat_expira?: string | null;
           tecno_expira?: string | null;
           created_at?: string;

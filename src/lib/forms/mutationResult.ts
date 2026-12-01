@@ -7,6 +7,7 @@ export type MutationField =
   | "intervaloKm"
   | "intervaloMeses"
   | "activo"
+  | "snooze"
   | "general";
 
 export type MutationResult =

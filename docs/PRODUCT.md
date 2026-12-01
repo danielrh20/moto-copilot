@@ -26,7 +26,7 @@ El mantenimiento suele depender de memoria, notas dispersas o recordatorios manu
 - Fase posterior: recordatorios por email mediante cron + Resend.
 
 ## Navegación prevista
-La documentación original menciona Home, Historial/Registro, Mi Moto y Ajustes. La navegación exacta y la agrupación de Historial y Registro deben confirmarse antes del UI final.
+La navegación de Fase 1 queda confirmada: Home, Historial, Mi Moto y Usuario. El modo invitado se elimina; Registro es una acción contextual dentro de Historial.
 
 ## Fuera de alcance hasta confirmación
 - Tienda, carrito, red social, amigos, rankings, logros o gamificación.

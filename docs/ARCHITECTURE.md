@@ -27,7 +27,8 @@ src/
       home/
       history/
       moto/
-      settings/
+      usuario/
+    onboarding/
     ui-kit/
     api/                 # solo si se necesitan Route Handlers
   components/

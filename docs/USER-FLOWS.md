@@ -27,7 +27,7 @@ Debe comunicar:
 
 No mostrar valores inventados o placeholders como si fueran datos reales.
 
-Flujo invitado (sin sesión): el Home es visible con el saludo "Hola Motero 👋" y el subtítulo "¿Aún no tienes tu moto registrada?". Las acciones de registro abren un bottom-sheet con opciones de Login/Registro; no se redirige automáticamente. Las rutas privadas siguen exigiendo sesión.
+Acceso (Fase 1, revisado): el splash de `/` resuelve sesión y moto. Sin sesión → `/onboarding`; sesión sin moto → `/onboarding`; sesión con moto → `/home`. El onboarding es visible sin sesión en pasos 1-3; el paso 4 pide registro/login si hace falta, guarda la moto y redirige a `/home`. `/login` queda para cierre de sesión o acceso directo a rutas protegidas; tras login, si ya hay moto va a `/home`, si no hay moto va a `/onboarding`.
 
 ## Flujo 4 — Actualizar kilometraje
 1. Abrir formulario/modal.

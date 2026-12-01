@@ -1,13 +1,25 @@
 import type { UrgencyBadgeStatus } from "@/components/ui/Badge";
 import type { Urgency } from "@/domain/maintenance";
-import type { MaintenanceView } from "./buildDashboard";
+import type { MaintenanceEstado, MaintenanceView } from "./buildDashboard";
 
 export const URGENCY_COLOR: Readonly<Record<Urgency, string>> = {
   vencido: "#EF4444",
-  urgente: "#F5B942",
-  proximo: "#C1EB1D",
+  urgente: "#F59E0B",
+  proximo: "#F59E0B",
   ok: "#C1EB1D",
 };
+
+const URGENCY_PROGRESS: Readonly<Record<MaintenanceEstado, number>> = {
+  vencido: 100,
+  urgente: 82,
+  proximo: 58,
+  ok: 32,
+  "sin-datos": 14,
+};
+
+export function urgencyProgress(estado: MaintenanceEstado): number {
+  return URGENCY_PROGRESS[estado];
+}
 
 export const URGENCY_BADGE: Readonly<Record<Urgency, UrgencyBadgeStatus>> = {
   vencido: "overdue",

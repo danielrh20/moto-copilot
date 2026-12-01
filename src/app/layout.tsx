@@ -1,6 +1,7 @@
 import { SerwistProvider } from "@serwist/turbopack/react";
 import type { Metadata, Viewport } from "next";
 import { Space_Grotesk } from "next/font/google";
+import type { ReactNode } from "react";
 import "./globals.css";
 
 const APP_NAME = "Moto Copilot";
@@ -45,19 +46,21 @@ export const viewport: Viewport = {
   themeColor: "#0A0A0A",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="es">
-      <body className={`${spaceGrotesk.variable} font-sans`}>
-        <SerwistProvider
-          swUrl="/serwist/sw.js"
-          disable={process.env.NODE_ENV !== "production"}
-          cacheOnNavigation={false}
-          reloadOnOnline={false}
-          options={{ scope: "/" }}
-        >
-          {children}
-        </SerwistProvider>
+      <body className={`${spaceGrotesk.variable} bg-[#0A0A0A] font-sans`}>
+        <div className="flex min-h-[100dvh] flex-col bg-[#0A0A0A]">
+          <SerwistProvider
+            swUrl="/serwist/sw.js"
+            disable={process.env.NODE_ENV !== "production"}
+            cacheOnNavigation={false}
+            reloadOnOnline={false}
+            options={{ scope: "/" }}
+          >
+            {children}
+          </SerwistProvider>
+        </div>
       </body>
     </html>
   );

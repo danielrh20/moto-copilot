@@ -1,0 +1,12 @@
+{
+  "crons": [
+    {
+      "path": "/api/notificaciones?type=alerts",
+      "schedule": "0 13 * * *"
+    },
+    {
+      "path": "/api/notificaciones?type=weekly-km",
+      "schedule": "0 23 * * 0"
+    }
+  ]
+}

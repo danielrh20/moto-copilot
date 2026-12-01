@@ -1,10 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { isMotoUso, type MotoUso } from "@/domain/motorcycle/uso";
 import { MAINTENANCE_TYPE_IDS } from "@/features/motorcycles/maintenanceTypes";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
+import { isValidIsoDate } from "@/lib/validation/input";
 import type { Database } from "@/types/database.types";
 
 type MaintenanceTypeRow =
@@ -17,6 +18,9 @@ export interface CreateMotoInput {
   readonly modelo: string;
   readonly anio: number | null;
   readonly kmActual: number;
+  readonly uso?: MotoUso | null;
+  readonly soatExpira?: string | null;
+  readonly tecnoExpira?: string | null;
 }
 
 export interface CreateMotoResult {
@@ -28,11 +32,34 @@ interface NormalizedMotoInput {
   readonly modelo: string;
   readonly anio: number | null;
   readonly kmActual: number;
+  readonly uso: MotoUso | null;
+  readonly soatExpira: string | null;
+  readonly tecnoExpira: string | null;
 }
 
 type ValidationResult =
   | { readonly ok: true; readonly value: NormalizedMotoInput }
   | { readonly ok: false; readonly error: string };
+
+function normalizeOptionalDate(
+  value: string | null | undefined,
+  label: string,
+): { readonly ok: true; readonly value: string | null } | {
+  readonly ok: false;
+  readonly error: string;
+} {
+  const trimmed = value?.trim() ?? "";
+
+  if (trimmed === "") {
+    return { ok: true, value: null };
+  }
+
+  if (!isValidIsoDate(trimmed)) {
+    return { ok: false, error: `La fecha de ${label} no es válida` };
+  }
+
+  return { ok: true, value: trimmed };
+}
 
 function validateInput(input: CreateMotoInput): ValidationResult {
   const marca = input.marca.trim();
@@ -57,7 +84,36 @@ function validateInput(input: CreateMotoInput): ValidationResult {
     return { ok: false, error: "El kilometraje no es válido" };
   }
 
-  return { ok: true, value: { marca, modelo, anio, kmActual } };
+  const uso = input.uso ?? null;
+
+  if (uso !== null && !isMotoUso(uso)) {
+    return { ok: false, error: "Selecciona cómo usas tu moto" };
+  }
+
+  const soat = normalizeOptionalDate(input.soatExpira, "SOAT");
+
+  if (!soat.ok) {
+    return { ok: false, error: soat.error };
+  }
+
+  const tecno = normalizeOptionalDate(input.tecnoExpira, "Tecnomecánica");
+
+  if (!tecno.ok) {
+    return { ok: false, error: tecno.error };
+  }
+
+  return {
+    ok: true,
+    value: {
+      marca,
+      modelo,
+      anio,
+      kmActual,
+      uso,
+      soatExpira: soat.value,
+      tecnoExpira: tecno.value,
+    },
+  };
 }
 
 function buildMaintenanceRows(
@@ -132,6 +188,9 @@ export async function createMoto(
         modelo: validation.value.modelo,
         anio: validation.value.anio,
         km_actual: validation.value.kmActual,
+        uso: validation.value.uso,
+        soat_expira: validation.value.soatExpira,
+        tecno_expira: validation.value.tecnoExpira,
       })
       .select("id")
       .single();
@@ -168,7 +227,9 @@ export async function createMoto(
     return { error: "No se pudieron crear los mantenimientos" };
   }
 
+  revalidatePath("/");
+  revalidatePath("/onboarding");
   revalidatePath("/home");
   revalidatePath("/history");
-  redirect("/home");
+  return { error: null };
 }

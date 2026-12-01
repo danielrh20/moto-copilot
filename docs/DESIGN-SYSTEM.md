@@ -19,7 +19,7 @@ Los siguientes valores son semillas y deben validarse visualmente:
 ```css
 :root {
   --background: #0A0A0A;
-  --foreground: #F5F5F5;
+  --foreground: #0A0A0A;
   --surface: #171918;
   --surface-raised: #202321;
   --border: #343936;
@@ -49,7 +49,7 @@ No aplicar el verde lima a párrafos largos ni a elementos que no sean interacti
 - `Header`: título, acción contextual y navegación coherente.
 
 ## Navegación inferior
-La imagen compartida muestra un dock redondeado, oscuro, flotante y un destino activo elevado en un círculo. Es una referencia de interacción, no se debe copiar el texto Home/Search/Cart/Profile. Los destinos confirmados del layout son Inicio, Historial, Mi moto y Ajustes; sigue pendiente definir si Registro será acción contextual o pestaña independiente.
+La imagen compartida muestra un dock redondeado, oscuro, flotante y un destino activo elevado en un círculo. Es una referencia de interacción, no se debe copiar el texto Home/Search/Cart/Profile. Los destinos confirmados del layout son Home (`/home`), Historial (`/history`), Mi Moto (`/moto`) y Usuario (`/usuario`). Registro es una acción contextual.
 
 ## Motion
 - Transiciones breves y funcionales.

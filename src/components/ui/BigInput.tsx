@@ -1,7 +1,12 @@
 import type { ComponentPropsWithoutRef } from "react";
 import { cn } from "@/lib/utils/cn";
 
-export type BigInputType = "text" | "email" | "password" | "number";
+export type BigInputType =
+  | "text"
+  | "email"
+  | "password"
+  | "number"
+  | "date";
 
 export interface BigInputProps
   extends Omit<ComponentPropsWithoutRef<"input">, "type" | "inputMode"> {
@@ -47,7 +52,14 @@ export function BigInput({
         id={inputId}
         type={type}
         inputMode={
-          inputMode ?? (type === "number" ? "numeric" : type === "email" ? "email" : "text")
+          inputMode ??
+          (type === "number"
+            ? "numeric"
+            : type === "email"
+              ? "email"
+              : type === "date"
+                ? undefined
+                : "text")
         }
         min={type === "number" ? 0 : undefined}
         aria-describedby={describedBy === "" ? undefined : describedBy}

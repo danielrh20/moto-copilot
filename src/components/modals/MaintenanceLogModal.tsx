@@ -12,6 +12,7 @@ import type { MutationField } from "@/lib/forms/mutationResult";
 export interface MaintenanceLogModalProps {
   readonly currentKm: number;
   readonly defaultDate: string;
+  readonly initialTipo?: string;
   readonly onClose: () => void;
   readonly onSuccess: () => void;
 }
@@ -19,10 +20,15 @@ export interface MaintenanceLogModalProps {
 export function MaintenanceLogModal({
   currentKm,
   defaultDate,
+  initialTipo = "aceite",
   onClose,
   onSuccess,
 }: MaintenanceLogModalProps) {
-  const [tipo, setTipo] = useState<string>("aceite");
+  const [tipo, setTipo] = useState<string>(
+    MAINTENANCE_TYPE_IDS.some((id) => id === initialTipo)
+      ? initialTipo
+      : "aceite",
+  );
   const [fecha, setFecha] = useState(defaultDate);
   const [km, setKm] = useState("");
   const [costo, setCosto] = useState("");
@@ -116,6 +122,7 @@ export function MaintenanceLogModal({
         </div>
         <BigInput
           label="Kilometraje"
+          type="number"
           value={km}
           onChange={(event) => setKm(event.target.value)}
           hint={`Lectura actual: ${currentKm} km`}
@@ -124,14 +131,13 @@ export function MaintenanceLogModal({
           disabled={saving}
         />
         <BigInput
-          label="Fecha del mantenimiento"
-          type="text"
+          label="Fecha"
+          type="date"
           value={fecha}
           onChange={(event) => setFecha(event.target.value)}
-          hint="YYYY-MM-DD · hora de Bogotá"
           error={errorFor("fecha")}
-          maxLength={10}
           disabled={saving}
+          className="text-xl [color-scheme:dark]"
         />
         <BigInput
           label="Costo (COP, opcional)"

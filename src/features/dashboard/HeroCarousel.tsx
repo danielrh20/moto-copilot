@@ -14,7 +14,7 @@ export function HeroCarousel({ score, onRegisterMoto }: HeroCarouselProps) {
         tabIndex={0}
         className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-5 pb-3 [scrollbar-width:none] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1EB1D] [&::-webkit-scrollbar]:hidden"
       >
-        <article className="flex min-h-[224px] w-[85%] shrink-0 snap-center flex-col justify-between rounded-[28px] bg-[#C1EB1D] p-6 text-[#101300]">
+        <article className="flex min-h-[324px] w-[85%] shrink-0 snap-center flex-col justify-between rounded-[28px] bg-[#C1EB1D] p-6 text-[#101300]">
           <div className="flex items-start justify-between">
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-black/10">
               <Bike size={22} strokeWidth={1.8} aria-hidden="true" />
@@ -41,7 +41,7 @@ export function HeroCarousel({ score, onRegisterMoto }: HeroCarouselProps) {
         </article>
 
         <article className="w-[85%] shrink-0 snap-center">
-          <GlassCard className="flex min-h-[224px] flex-col justify-between p-6">
+          <GlassCard className="flex min-h-[324px] flex-col justify-between p-6">
             <div className="flex items-start justify-between">
               <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#C1EB1D]/25 bg-[#C1EB1D]/10">
                 <ShieldCheck

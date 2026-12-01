@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { addDays } from "@/domain/maintenance/date";
 import {
   buildMaintenanceUpdates,
   type MaintenanceIntervalInput,
@@ -166,5 +167,67 @@ export async function saveMaintenanceSettings(
   } catch (cause: unknown) {
     logSupabaseError("saveMaintenanceSettings", cause);
     return mutationError("general", "No se pudieron guardar los intervalos");
+  }
+}
+
+const SNOOZE_DAYS: Readonly<Record<string, number>> = {
+  "3d": 3,
+  "1w": 7,
+  "1m": 30,
+};
+
+export async function snoozeMaintenance(
+  maintenanceId: string,
+  option: "3d" | "1w" | "1m",
+): Promise<MutationResult> {
+  const days = SNOOZE_DAYS[option];
+
+  if (days === undefined) {
+    return mutationError("snooze", "Selecciona una opción válida");
+  }
+
+  if (!hasSupabaseEnv()) {
+    return mutationError("general", "Supabase no está configurado");
+  }
+
+  try {
+    const supabase = await createClient();
+    const moto = await loadCurrentMotoServer(supabase);
+    const { data: row, error: rowError } = await supabase
+      .from("maintenances")
+      .select("id, ultima_fecha")
+      .eq("id", maintenanceId)
+      .eq("moto_id", moto.id)
+      .maybeSingle();
+
+    if (rowError !== null) {
+      logSupabaseError("snoozeMaintenance.row", rowError);
+      return mutationError("general", "No se pudo cargar el mantenimiento");
+    }
+
+    if (row === null) {
+      return mutationError("general", "No se encontró el mantenimiento");
+    }
+
+    const baseDate = row.ultima_fecha ?? todayIso(new Date());
+    const nextDate = addDays(baseDate, days);
+
+    const { error } = await supabase
+      .from("maintenances")
+      .update({ ultima_fecha: nextDate })
+      .eq("id", maintenanceId)
+      .eq("moto_id", moto.id);
+
+    if (error !== null) {
+      logSupabaseError("snoozeMaintenance.update", error);
+      return mutationError("general", "No se pudo posponer el aviso");
+    }
+
+    revalidatePath("/home");
+    revalidatePath("/history");
+    return { ok: true };
+  } catch (cause: unknown) {
+    logSupabaseError("snoozeMaintenance", cause);
+    return mutationError("general", "No se pudo posponer el aviso");
   }
 }

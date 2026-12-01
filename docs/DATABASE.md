@@ -1,14 +1,14 @@
 # Base de datos — Supabase / PostgreSQL
 
 ## Estado
-El brief menciona tablas `motos`, `maintenances`, `km_records`, `maintenance_logs` y un catálogo, pero el SQL original no está incluido en este paquete. No crear migraciones definitivas hasta recibir y revisar ese SQL y resolver las preguntas de `DECISIONS.md`.
+El SQL canónico está versionado en `supabase/migrations/0001_initial_schema.sql` y `0002_rls.sql`. La Fase 1 añade `0003_motos_uso.sql`, que agrega `motos.uso` con `CHECK ('diario', 'fines_de_semana', 'ocasional')`.
 
-## Entidades mencionadas
-- `motos`: motocicletas del usuario.
-- `maintenances`: reglas/intervalos de mantenimiento configurados para una moto (interpretación provisional; confirmar).
+## Entidades
+- `motos`: motocicletas del usuario. Incluye `uso` opcional con valores `diario`, `fines_de_semana` u `ocasional`.
+- `maintenances`: reglas/intervalos de mantenimiento configurados para una moto.
 - `km_records`: registros de odómetro.
 - `maintenance_logs`: mantenimientos efectivamente realizados.
-- Catálogo: lista de tipos de mantenimiento; nombre de tabla y gobernanza pendientes.
+- `maintenance_types`: catálogo fijo de seis tipos de mantenimiento.
 
 ## Requisitos de diseño
 - Definir PK, FK, `NOT NULL`, `CHECK`, índices y timestamps.

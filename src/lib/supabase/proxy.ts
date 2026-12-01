@@ -7,9 +7,12 @@ import { logSupabaseError } from "./logError";
 const PROTECTED_PREFIXES = [
   "/home",
   "/history",
+  "/historial",
+  "/documentos",
+  "/gastos",
+  "/mantenimiento",
   "/moto",
-  "/settings",
-  "/onboarding",
+  "/usuario",
 ] as const;
 
 function isProtectedPath(pathname: string): boolean {

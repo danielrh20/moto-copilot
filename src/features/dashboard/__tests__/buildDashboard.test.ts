@@ -15,6 +15,7 @@ const moto: MotoRow = {
   placa: null,
   km_actual: 200,
   km_updated_at: "2026-01-09T08:00:00Z",
+  uso: null,
   soat_expira: null,
   tecno_expira: null,
   created_at: "2025-12-01T08:00:00Z",

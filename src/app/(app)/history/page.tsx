@@ -1,6 +1,5 @@
-import { AuthGuard } from "@/components/auth/AuthGuard";
-import { HistoryView } from "@/features/history/HistoryView";
+import { redirect } from "next/navigation";
 
 export default function HistoryPage() {
-  return <AuthGuard><HistoryView /></AuthGuard>;
+  redirect("/historial");
 }
