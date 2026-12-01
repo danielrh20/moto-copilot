@@ -25,6 +25,7 @@ export interface CreateMaintenanceLogInput {
   readonly km: string;
   readonly costo: string;
   readonly notas: string;
+  readonly foto_url?: string | null;
 }
 
 export async function createMaintenanceLog(
@@ -69,10 +70,15 @@ export async function createMaintenanceLog(
     const moto = await loadCurrentMotoServer(supabase);
 
     if (km > moto.km_actual) {
-      return mutationError(
-        "km",
-        `El km no puede superar la lectura actual de ${moto.km_actual} km`,
-      );
+      const { error: updateError } = await supabase
+        .from("motos")
+        .update({ km_actual: km, km_updated_at: new Date().toISOString() })
+        .eq("id", moto.id);
+
+      if (updateError !== null) {
+        logSupabaseError("createMaintenanceLog.updateMoto", updateError);
+        return mutationError("general", "No se pudo actualizar el kilometraje de la moto");
+      }
     }
 
     const { error } = await supabase.from("maintenance_logs").insert({
@@ -82,6 +88,7 @@ export async function createMaintenanceLog(
       km,
       costo: parsedCost.value,
       notas: notas === "" ? null : notas,
+      foto_url: input.foto_url ?? null,
     });
 
     if (error !== null) {

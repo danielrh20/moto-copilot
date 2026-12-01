@@ -54,3 +54,33 @@ body {
     animation: none;
   }
 }
+
+@media print {
+  body, html, main {
+    background: white !important;
+    color: black !important;
+  }
+
+  /* Ocultar elementos que no deben imprimirse */
+  nav, 
+  header button,
+  .no-print,
+  [aria-label="Navegación principal"] {
+    display: none !important;
+  }
+
+  /* Asegurar que el contenido ocupe toda la hoja */
+  .print-content {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Cambiar los colores de los textos para que se vean en papel */
+  .print-content * {
+    color: black !important;
+    border-color: #ccc !important;
+    background: transparent !important;
+  }
+}

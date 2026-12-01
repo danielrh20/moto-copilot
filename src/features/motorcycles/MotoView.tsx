@@ -439,6 +439,12 @@ export function MotoView() {
             />
           )}
         </div>
+        <button 
+          onClick={() => alert("Próximamente podrás agregar otra moto")}
+          className="w-full mt-6 py-3 border border-dashed border-[#C1EB1D]/50 text-[#C1EB1D] rounded-2xl text-sm font-semibold hover:bg-[#C1EB1D]/10 transition"
+        >
+          + Agregar otra moto
+        </button>
       </div>
     </>
   );

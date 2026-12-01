@@ -122,83 +122,97 @@ export function HistoryView() {
         }
       />
 
-      <div className="space-y-3">
-        <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filtrar por fecha">
-          {DATE_FILTERS.map((option) => {
-            const active = dateFilter === option.id;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setDateFilter(option.id)}
-                className={cn(
-                  "shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1EB1D]",
-                  active ? "border-[#C1EB1D] bg-[#C1EB1D]/10 text-[#C1EB1D]" : "border-white/10 bg-white/5 text-[#929894] hover:bg-white/10",
-                )}
-              >
-                {option.label}
-              </button>
-            );
-          })}
+      <div className="print-content">
+        <div className="space-y-3">
+          <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filtrar por fecha">
+            {DATE_FILTERS.map((option) => {
+              const active = dateFilter === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setDateFilter(option.id)}
+                  className={cn(
+                    "shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1EB1D]",
+                    active ? "border-[#C1EB1D] bg-[#C1EB1D]/10 text-[#C1EB1D]" : "border-white/10 bg-white/5 text-[#929894] hover:bg-white/10",
+                  )}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filtrar por tipo">
+            {TYPE_FILTERS.map((option) => {
+              const active = typeFilter === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setTypeFilter(option.id)}
+                  className={cn(
+                    "shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1EB1D]",
+                    active ? "border-[#C1EB1D] bg-[#C1EB1D]/10 text-[#C1EB1D]" : "border-white/10 bg-white/5 text-[#929894] hover:bg-white/10",
+                  )}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filtrar por tipo">
-          {TYPE_FILTERS.map((option) => {
-            const active = typeFilter === option.id;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setTypeFilter(option.id)}
-                className={cn(
-                  "shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1EB1D]",
-                  active ? "border-[#C1EB1D] bg-[#C1EB1D]/10 text-[#C1EB1D]" : "border-white/10 bg-white/5 text-[#929894] hover:bg-white/10",
-                )}
-              >
-                {option.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {filteredLogs.length === 0 ? (
-        <EmptyState
-          icon={ClipboardList}
-          title={logs.length === 0 ? "Aún no hay mantenimientos registrados" : "No hay registros para este filtro"}
-          description={logs.length === 0 ? "Registra el primero para empezar tu historial." : "Prueba con otro filtro para ver tus registros."}
-          action={logs.length === 0 ? { label: "Registrar el primer mantenimiento", onClick: () => setModalOpen(true) } : undefined}
-        />
-      ) : (
-        <div className="space-y-3 border-l border-white/10 pl-5">
-          {filteredLogs.map((log) => {
-            const { nombre, Icon } = getMaintenanceMeta(log.tipo);
-            return (
-              <div key={log.id} className="relative">
-                <span className="absolute -left-[26px] top-7 h-2 w-2 rounded-full bg-[#C1EB1D]" />
-                <GlassCard className="p-5">
-                  <p className="text-xl font-bold text-[#F5F5F5]">{formatHistoryDate(log.fecha)}</p>
-                  <div className="mt-3 flex items-center justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5">
-                        <Icon size={19} strokeWidth={1.8} className="text-[#C1EB1D]" aria-hidden="true" />
+        {filteredLogs.length === 0 ? (
+          <EmptyState
+            icon={ClipboardList}
+            title={logs.length === 0 ? "Aún no hay mantenimientos registrados" : "No hay registros para este filtro"}
+            description={logs.length === 0 ? "Registra el primero para empezar tu historial." : "Prueba con otro filtro para ver tus registros."}
+            action={logs.length === 0 ? { label: "Registrar el primer mantenimiento", onClick: () => setModalOpen(true) } : undefined}
+          />
+        ) : (
+          <div className="space-y-3 border-l border-white/10 pl-5">
+            {filteredLogs.map((log) => {
+              const { nombre, Icon } = getMaintenanceMeta(log.tipo);
+              return (
+                <div key={log.id} className="relative">
+                  <span className="absolute -left-[26px] top-7 h-2 w-2 rounded-full bg-[#C1EB1D]" />
+                  <GlassCard className="p-5">
+                    <p className="text-xl font-bold text-[#F5F5F5]">{formatHistoryDate(log.fecha)}</p>
+                    <div className="mt-3 flex items-center justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5">
+                          <Icon size={19} strokeWidth={1.8} className="text-[#C1EB1D]" aria-hidden="true" />
+                        </span>
+                        <p className="truncate font-bold">{nombre}</p>
+                      </div>
+                      <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold text-[#F5F5F5]">
+                        {log.km} km
                       </span>
-                      <p className="truncate font-bold">{nombre}</p>
                     </div>
-                    <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold text-[#F5F5F5]">
-                      {log.km} km
-                    </span>
-                  </div>
-                  {log.costo !== null && <p className="mt-3 text-sm text-[#929894]">Costo: {costFormatter.format(log.costo)}</p>}
-                  {log.notas !== null && log.notas !== "" && <p className="mt-2 text-sm text-[#929894]">{log.notas}</p>}
-                </GlassCard>
-              </div>
-            );
-          })}
-        </div>
-      )}
+                    
+                    {/* Miniatura de la foto */}
+                    {log.foto_url && (
+                      <div className="mt-3">
+                        <img 
+                          src={log.foto_url} 
+                          alt={`Factura de ${nombre}`} 
+                          className="h-20 w-20 rounded-xl object-cover border border-white/10" 
+                        />
+                      </div>
+                    )}
+
+                    {log.costo !== null && <p className="mt-3 text-sm text-[#929894]">Costo: {costFormatter.format(log.costo)}</p>}
+                    {log.notas !== null && log.notas !== "" && <p className="mt-2 text-sm text-[#929894]">{log.notas}</p>}
+                  </GlassCard>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
 
       {modalOpen && (
         <MaintenanceLogModal
