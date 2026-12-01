@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "space grotesk",
+        "files": [
+          "src/lib/notifications/email.ts"
+        ],
+        "createdAt": "2026-12-01T02:52:36.792Z",
+        "reason": "Project design system font required by product spec and DESIGN-SYSTEM.md"
+      }
+    ]
+  }
+}

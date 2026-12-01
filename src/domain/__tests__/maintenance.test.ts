@@ -4,6 +4,7 @@ import {
   calculateMotoScore,
   calculateNextDue,
   DomainValidationError,
+  getAlertDays,
   getUrgency,
   sortByUrgency,
   type DomainErrorCode,
@@ -143,6 +144,8 @@ describe("calculateNextDue", () => {
     expect(nextDue.dueDate).toBe("2026-01-15");
     expect(nextDue.kmRemaining).toBe(9900);
     expect(nextDue.urgency).toBe("proximo");
+    expect(nextDue.isOverdue).toBe(false);
+    expect(nextDue.urgencyLevel).toBe("soon");
   });
 
   it("treats a reached km target as due now", () => {
@@ -163,6 +166,8 @@ describe("calculateNextDue", () => {
     expect(nextDue.dueDate).toBe("2026-01-01");
     expect(nextDue.kmRemaining).toBe(0);
     expect(nextDue.urgency).toBe("urgente");
+    expect(nextDue.isOverdue).toBe(false);
+    expect(nextDue.urgencyLevel).toBe("urgent");
   });
 
   it("supports a km-only interval", () => {
@@ -313,5 +318,19 @@ describe("sortByUrgency", () => {
       "vencido",
       "proximo",
     ]);
+  });
+});
+
+describe("getAlertDays", () => {
+  it("returns document alert days for SOAT/tecno", () => {
+    expect(getAlertDays("SOAT")).toEqual([30, 15, 7, 1]);
+    expect(getAlertDays("tecnomecanica")).toEqual([30, 15, 7, 1]);
+    expect(getAlertDays("tecno")).toEqual([30, 15, 7, 1]);
+    expect(getAlertDays("document")).toEqual([30, 15, 7, 1]);
+  });
+
+  it("returns maintenance alert days by default", () => {
+    expect(getAlertDays("maintenance")).toEqual([7, 3, 1]);
+    expect(getAlertDays("aceite")).toEqual([7, 3, 1]);
   });
 });

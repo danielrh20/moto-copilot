@@ -46,18 +46,23 @@ export function renderNotificationEmail(params: {
     })
     .join("");
 
-  return `<!doctype html><html><body style="margin:0;padding:0;background:${BG};color:${TEXT};font-family:'Trebuchet MS','Segoe UI','Helvetica Neue',sans-serif;">
+  return `<!doctype html><html><head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+</head>
+<body style="margin:0;padding:0;background:${BG};color:${TEXT};font-family:'Space Grotesk','Trebuchet MS','Segoe UI','Helvetica Neue',sans-serif;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BG};padding:24px 12px;">
     <tr><td align="center">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:${CARD};border:1px solid rgba(255,255,255,0.08);border-radius:20px;overflow:hidden;">
         <tr><td style="padding:28px 24px 8px 24px;">
           <div style="font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:${ACCENT};font-weight:700;">Moto Copilot</div>
-          <h1 style="margin:12px 0 0 0;font-size:28px;line-height:1.2;color:${TEXT};">${escapeHtml(params.title)}</h1>
+          <h1 style="margin:12px 0 0 0;font-size:28px;line-height:1.2;color:${TEXT};font-family:'Space Grotesk','Trebuchet MS','Segoe UI',sans-serif;">${escapeHtml(params.title)}</h1>
           <p style="margin:12px 0 0 0;font-size:15px;line-height:1.6;color:${MUTED};">${escapeHtml(params.intro)}</p>
         </td></tr>
         ${itemsHtml ? `<tr><td style="padding:20px 24px 0 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;overflow:hidden;">${itemsHtml}</table></td></tr>` : ""}
         <tr><td style="padding:24px;">
-          <a href="${escapeAttr(params.ctaUrl)}" style="display:inline-block;background:${ACCENT};color:#101300;text-decoration:none;font-weight:700;font-size:14px;padding:14px 22px;border-radius:999px;">${escapeHtml(params.ctaLabel)}</a>
+          <a href="${escapeAttr(params.ctaUrl)}" style="display:inline-block;background:${ACCENT};color:#101300;text-decoration:none;font-weight:700;font-size:14px;padding:14px 22px;border-radius:999px;font-family:'Space Grotesk','Trebuchet MS','Segoe UI',sans-serif;">${escapeHtml(params.ctaLabel)}</a>
         </td></tr>
         <tr><td style="padding:0 24px 24px 24px;font-size:12px;line-height:1.6;color:${MUTED};">${escapeHtml(params.footer)}</td></tr>
       </table>

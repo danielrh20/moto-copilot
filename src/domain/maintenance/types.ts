@@ -30,12 +30,17 @@ export interface CalculateNextDueInput {
   readonly tieneIntervaloTiempo: boolean;
 }
 
+export type UrgencyLevel = "ok" | "soon" | "urgent" | "overdue";
+
 export interface NextDue {
   readonly dueDate: IsoDate;
   readonly dueByKmDate: IsoDate | null;
   readonly dueByTimeDate: IsoDate | null;
   readonly kmRemaining: number | null;
   readonly daysRemaining: number;
+  readonly isOverdue: boolean;
+  readonly urgencyLevel: UrgencyLevel;
+  /** @deprecated Use urgencyLevel */
   readonly urgency: Urgency;
 }
 

@@ -18,6 +18,26 @@ function appUrl(request: NextRequest): string {
   return request.nextUrl.origin;
 }
 
+function subjectForAlerts(
+  maintenanceAlerts: ReturnType<typeof evaluateAlerts>["maintenanceAlerts"],
+  documentAlerts: ReturnType<typeof evaluateAlerts>["documentAlerts"],
+): string {
+  const overdueOrUrgentMaintenance = maintenanceAlerts.find((item) => item.isOverdue || item.urgencyLevel === "urgent");
+  if (overdueOrUrgentMaintenance) {
+    return `Ojo con tu ${overdueOrUrgentMaintenance.nombre}`;
+  }
+
+  const doc = documentAlerts[0];
+  if (doc) {
+    const days = doc.daysRemaining;
+    if (days < 0) return `${doc.label} vencido: pilas, parcero`;
+    if (days === 0) return `Tu ${doc.label} vence hoy`;
+    return `Tu ${doc.label} vence en ${days} ${days === 1 ? "día" : "días"}`;
+  }
+
+  return "Moto Copilot: tienes avisos pendientes";
+}
+
 export async function GET(request: NextRequest) {
   if (!isAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -29,9 +49,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const admin = createAdminClient();
-    const { data: motos, error: motosError } = await admin
-      .from("motos")
-      .select("*");
+    const { data: motos, error: motosError } = await admin.from("motos").select("*");
 
     if (motosError) {
       logSupabaseError("notificaciones.motos", motosError);
@@ -54,13 +72,13 @@ export async function GET(request: NextRequest) {
       if (type === "weekly-km") {
         const html = renderNotificationEmail({
           title: "¿Cuántos km marca tu moto hoy?",
-          intro: `Tu ${moto.marca} ${moto.modelo} lleva un registro de ${moto.km_actual} km. Actualízalo para mantener tus mantenimientos al día.`,
+          intro: `Parce, un dato rápido: tu ${moto.marca} ${moto.modelo} va en ${moto.km_actual} km. Actualízalo y tus estimaciones siguen precisas.`,
           items: [],
           ctaLabel: "Actualizar kilometraje",
           ctaUrl: `${baseUrl}/home`,
           footer: "Recibes este recordatorio semanal de Moto Copilot.",
         });
-        await sendEmail({ to: email, subject: "Recordatorio semanal: actualiza tu kilometraje", html });
+        await sendEmail({ to: email, subject: "¿Cuántos km marca tu moto hoy?", html });
         sent += 1;
         continue;
       }
@@ -76,7 +94,7 @@ export async function GET(request: NextRequest) {
         continue;
       }
 
-      const { items } = evaluateAlerts({
+      const { items, maintenanceAlerts, documentAlerts } = evaluateAlerts({
         referenceDate,
         moto,
         maintenances: maintenances ?? [],
@@ -86,14 +104,18 @@ export async function GET(request: NextRequest) {
       if (items.length === 0) continue;
 
       const html = renderNotificationEmail({
-        title: "Tienes mantenimientos por atender",
-        intro: `Detectamos ${items.length} ${items.length === 1 ? "aviso" : "avisos"} para tu ${moto.marca} ${moto.modelo}.`,
+        title: "Pilas con tu moto",
+        intro: `Parce, revisamos tu ${moto.marca} ${moto.modelo} y hay cosas que necesitan tu ojo. No te olvides de ponerte al día.`,
         items,
         ctaLabel: "Ver mi moto",
         ctaUrl: `${baseUrl}/mantenimiento`,
         footer: "Recibes este aviso porque tienes mantenimientos o documentos próximos a vencer.",
       });
-      await sendEmail({ to: email, subject: "Moto Copilot: mantenimientos por atender", html });
+      await sendEmail({
+        to: email,
+        subject: subjectForAlerts(maintenanceAlerts, documentAlerts),
+        html,
+      });
       sent += 1;
     }
 

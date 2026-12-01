@@ -1,7 +1,7 @@
 import { addDays, addMonths, diffDays, parseIsoDate } from "./date";
 import { DomainValidationError } from "./errors";
 import { getUrgency } from "./get-urgency";
-import type { CalculateNextDueInput, NextDue } from "./types";
+import type { CalculateNextDueInput, NextDue, Urgency, UrgencyLevel } from "./types";
 import {
   assertNonNegativeInteger,
   assertPositiveInteger,
@@ -135,16 +135,29 @@ export function calculateNextDue(input: CalculateNextDueInput): NextDue {
     );
   }
 
+  const daysRemaining = diffDays(input.referenceDate, dueDate);
+  const urgency: Urgency = getUrgency({
+    referenceDate: input.referenceDate,
+    dueDate,
+    kmRemaining,
+  });
+  const urgencyLevel: UrgencyLevel =
+    urgency === "vencido"
+      ? "overdue"
+      : urgency === "urgente"
+        ? "urgent"
+        : urgency === "proximo"
+          ? "soon"
+          : "ok";
+
   return {
     dueDate,
     dueByKmDate,
     dueByTimeDate,
     kmRemaining,
-    daysRemaining: diffDays(input.referenceDate, dueDate),
-    urgency: getUrgency({
-      referenceDate: input.referenceDate,
-      dueDate,
-      kmRemaining,
-    }),
+    daysRemaining,
+    isOverdue: daysRemaining < 0,
+    urgencyLevel,
+    urgency,
   };
 }

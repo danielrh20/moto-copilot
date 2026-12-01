@@ -18,7 +18,13 @@ La implementación está en `src/domain/maintenance/` y las pruebas unitarias en
 - Fecha por km: `kmRemaining = max(0, lastDoneKm + intervalKm - currentKm)` y proyección desde `referenceDate` con `ceil(kmRemaining / averageKmPerDay)` días. Si el objetivo ya se alcanzó, la fecha es `referenceDate`.
 - Fecha por tiempo: `addMonths(lastDoneAt, intervalMonths)`, con ajuste al último día del mes cuando corresponda.
 - `dueDate` es la menor entre las fechas activas. Las dimensiones inactivas se devuelven como `null`.
+- La salida incluye `isOverdue`, `daysRemaining`, `kmRemaining` y `urgencyLevel` (`ok`, `soon`, `urgent`, `overdue`). `urgency` se mantiene como alias retrocompatible del estado en español.
 - Valida que `lastDoneKm <= currentKm` y que ambos kilometrajes sean enteros no negativos.
+
+### `getAlertDays`
+- Documentos (SOAT/Tecnomecánica): avisos a los `30`, `15`, `7` y `1` días.
+- Mantenimientos: avisos a los `7`, `3` y `1` días.
+- Es una función pura; la evaluación de notificaciones consume estos umbrales.
 
 ### `getUrgency`
 - `vencido`: `daysRemaining < 0`.

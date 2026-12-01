@@ -5,7 +5,7 @@
       "schedule": "0 13 * * *"
     },
     {
-      "path": "/api/notificaciones?type=weekly-km",
+      "path": "/api/recordatorio-km",
       "schedule": "0 23 * * 0"
     }
   ]
