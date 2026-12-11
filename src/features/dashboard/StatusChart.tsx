@@ -34,7 +34,7 @@ export function StatusChart({ views }: StatusChartProps) {
     <GlassCard className="p-5">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-bold">Tu Estado</h2>
-        <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-bold text-[#929894]">
+        <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-bold text-[#A3A3A3]">
           Semana
         </span>
       </div>
@@ -62,7 +62,7 @@ export function StatusChart({ views }: StatusChartProps) {
               size={16}
               strokeWidth={1.8}
               aria-hidden="true"
-              className="text-[#929894]"
+              className="text-[#A3A3A3]"
             />
           </div>
         ))}

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+﻿import { describe, expect, it } from "vitest";
 import { buildDashboard } from "@/features/dashboard/buildDashboard";
 import type { Database } from "@/types/database.types";
 
@@ -18,6 +18,10 @@ const moto: MotoRow = {
   uso: null,
   soat_expira: null,
   tecno_expira: null,
+  km_promedio_dia: null,
+  tipo_recorrido: null,
+  guarda_en: null,
+  dias_semana: null,
   created_at: "2025-12-01T08:00:00Z",
 };
 
@@ -120,3 +124,4 @@ describe("buildDashboard", () => {
     expect(data.views).toEqual([]);
   });
 });
+

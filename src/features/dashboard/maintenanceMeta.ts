@@ -22,6 +22,21 @@ const CATALOG: Readonly<Record<string, MaintenanceMeta>> = {
   bateria: { nombre: "Batería", Icon: Battery },
 };
 
+const LOG_TITLES: Readonly<Record<string, string>> = {
+  aceite: "Cambio de aceite",
+  frenos: "Cambio de pastillas",
+  llantas: "Cambio de llantas",
+  cadena: "Cambio de cadena",
+  filtro: "Cambio de filtro",
+  bateria: "Cambio de batería",
+};
+
 export function getMaintenanceMeta(tipo: string): MaintenanceMeta {
   return CATALOG[tipo] ?? { nombre: tipo, Icon: Circle };
+}
+
+export function getMaintenanceLogTitle(tipo: string): string {
+  return (
+    LOG_TITLES[tipo] ?? `Cambio de ${getMaintenanceMeta(tipo).nombre.toLowerCase()}`
+  );
 }

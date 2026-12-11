@@ -1,14 +1,17 @@
-import { ClipboardCheck, ShieldCheck, type LucideIcon } from "lucide-react";
+﻿"use client";
+
 import Link from "next/link";
 import { GlassCard } from "@/components/ui/GlassCard";
+import { Reveal } from "@/components/ui/Reveal";
 import { diffDays } from "@/domain/maintenance/date";
 import type { MotoRow } from "@/hooks/loadCurrentMoto";
 import { isValidIsoDate } from "@/lib/validation/input";
 
-interface DocumentStatus {
-  readonly value: string;
-  readonly caption: string;
-  readonly color: string;
+function daysLabel(expiration: string | null, referenceDate: string): string {
+  if (expiration === null || !isValidIsoDate(expiration)) return "Sin fecha";
+  const days = diffDays(referenceDate, expiration);
+  if (days < 0) return "Vencido";
+  return `${days} días`;
 }
 
 export interface DocumentsSectionProps {
@@ -16,94 +19,26 @@ export interface DocumentsSectionProps {
   readonly referenceDate: string;
 }
 
-function documentStatus(
-  expiration: string | null,
-  referenceDate: string,
-): DocumentStatus {
-  if (expiration === null || !isValidIsoDate(expiration)) {
-    return { value: "—", caption: "Sin fecha", color: "#929894" };
-  }
-
-  const days = diffDays(referenceDate, expiration);
-
-  if (days < 0) {
-    const overdue = Math.abs(days);
-
-    return {
-      value: String(overdue),
-      caption: overdue === 1 ? "día vencido" : "días vencidos",
-      color: "#FF5D5D",
-    };
-  }
-
-  return {
-    value: String(days),
-    caption: days === 1 ? "día restante" : "días restantes",
-    color: days <= 30 ? "#F5B942" : "#C1EB1D",
-  };
-}
-
-interface DocumentCardProps {
-  readonly title: string;
-  readonly status: DocumentStatus;
-  readonly Icon: LucideIcon;
-}
-
-function DocumentCard({ title, status, Icon }: DocumentCardProps) {
+export function DocumentsSection({ moto, referenceDate }: DocumentsSectionProps) {
   return (
-    <GlassCard className="p-4">
-      <div className="flex items-center gap-2">
-        <Icon
-          size={16}
-          strokeWidth={1.8}
-          className="text-[#929894]"
-          aria-hidden="true"
-        />
-        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#929894]">
-          {title}
-        </p>
-      </div>
-      <p
-        className="mt-4 text-4xl font-bold leading-none tracking-tight tabular-nums"
-        style={{ color: status.color }}
-      >
-        {status.value}
-      </p>
-      <p className="mt-2 text-xs text-[#929894]">{status.caption}</p>
-    </GlassCard>
-  );
-}
-
-export function DocumentsSection({
-  moto,
-  referenceDate,
-}: DocumentsSectionProps) {
-  return (
-    <section aria-labelledby="documents-title">
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 id="documents-title" className="text-lg font-bold">
-          Documentos
-        </h2>
-        <Link href="/documentos" className="text-xs font-bold text-[#C1EB1D] underline-offset-4 hover:underline">
-          Ver todo
-        </Link>
-      </div>
-      <div className="grid grid-cols-2 gap-3">
+    <Reveal>
+      <section aria-labelledby="docs-title" className="grid grid-cols-2 gap-3">
+        <h2 id="docs-title" className="sr-only">Documentos</h2>
         <Link href="/documentos" className="block rounded-3xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1EB1D]">
-          <DocumentCard
-            title="SOAT"
-            Icon={ShieldCheck}
-            status={documentStatus(moto.soat_expira, referenceDate)}
-          />
+          <div className="h-full rounded-3xl bg-[#C1EB1D] p-5 text-[#101300]">
+            <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-black/60">SOAT</p>
+            <p className="mt-3 text-[28px] font-bold leading-none tracking-tight">{daysLabel(moto.soat_expira, referenceDate)}</p>
+            <p className="mt-2 text-[13px] font-medium text-black/70">Vigencia</p>
+          </div>
         </Link>
         <Link href="/documentos" className="block rounded-3xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1EB1D]">
-          <DocumentCard
-            title="Tecno"
-            Icon={ClipboardCheck}
-            status={documentStatus(moto.tecno_expira, referenceDate)}
-          />
+          <GlassCard className="h-full p-5">
+            <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#A3A3A3]">Tecno</p>
+            <p className="mt-3 text-[28px] font-bold leading-none tracking-tight text-[#F5F5F5]">{daysLabel(moto.tecno_expira, referenceDate)}</p>
+            <p className="mt-2 text-[13px] font-medium text-[#A3A3A3]">Vigencia</p>
+          </GlassCard>
         </Link>
-      </div>
-    </section>
+      </section>
+    </Reveal>
   );
 }

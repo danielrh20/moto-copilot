@@ -10,6 +10,8 @@ export interface ProgressRingProps {
   readonly strokeWidth?: number;
   readonly label?: string;
   readonly display?: string;
+  readonly displayClassName?: string;
+  readonly caption?: string;
   readonly valueText?: string;
   readonly className?: string;
 }
@@ -29,6 +31,8 @@ export function ProgressRing({
   strokeWidth = 10,
   label = "Progreso",
   display,
+  displayClassName,
+  caption,
   valueText,
   className,
 }: ProgressRingProps) {
@@ -74,15 +78,29 @@ export function ProgressRing({
           initial={reducedMotion ? false : { strokeDashoffset: 1 }}
           animate={{ strokeDashoffset: 1 - clamped / 100 }}
           transition={
-            reducedMotion ? { duration: 0 } : { duration: 0.9, ease: "easeOut" }
+            reducedMotion
+              ? { duration: 0 }
+              : { type: "spring", bounce: 0, duration: 0.85 }
           }
         />
       </svg>
       <span
         aria-hidden="true"
-        className="absolute inset-0 flex items-center justify-center text-2xl font-bold text-[#F5F5F5]"
+        className="absolute inset-0 flex flex-col items-center justify-center gap-0.5"
       >
-        {display ?? `${Math.round(clamped)}%`}
+        <span
+          className={cn(
+            "font-bold text-[#F5F5F5]",
+            displayClassName ?? "text-2xl",
+          )}
+        >
+          {display ?? `${Math.round(clamped)}%`}
+        </span>
+        {caption !== undefined && (
+          <span className="text-[11px] font-medium leading-none text-[#A3A3A3]">
+            {caption}
+          </span>
+        )}
       </span>
     </div>
   );

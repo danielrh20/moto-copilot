@@ -1,4 +1,4 @@
-import type { MotoUso } from "@/domain/motorcycle/uso";
+﻿import type { MotoUso } from "@/domain/motorcycle/uso";
 
 export type Json =
   | string
@@ -54,6 +54,10 @@ export interface Database {
           uso: MotoUso | null;
           soat_expira: string | null;
           tecno_expira: string | null;
+          km_promedio_dia: number | null;
+          tipo_recorrido: "ciudad" | "carretera" | "mixto" | null;
+          guarda_en: "garaje" | "intemperie" | null;
+          dias_semana: "1-2" | "3-4" | "5-7" | null;
           created_at: string;
         };
         Insert: {
@@ -68,6 +72,10 @@ export interface Database {
           uso?: MotoUso | null;
           soat_expira?: string | null;
           tecno_expira?: string | null;
+          km_promedio_dia?: number | null;
+          tipo_recorrido?: "ciudad" | "carretera" | "mixto" | null;
+          guarda_en?: "garaje" | "intemperie" | null;
+          dias_semana?: "1-2" | "3-4" | "5-7" | null;
           created_at?: string;
         };
         Update: {
@@ -82,6 +90,10 @@ export interface Database {
           uso?: MotoUso | null;
           soat_expira?: string | null;
           tecno_expira?: string | null;
+          km_promedio_dia?: number | null;
+          tipo_recorrido?: "ciudad" | "carretera" | "mixto" | null;
+          guarda_en?: "garaje" | "intemperie" | null;
+          dias_semana?: "1-2" | "3-4" | "5-7" | null;
           created_at?: string;
         };
         Relationships: [];
@@ -216,6 +228,36 @@ export interface Database {
             referencedColumns: ["id"];
           },
         ];
+      };
+      profiles: {
+        Row: {
+          id: string;
+          nombre: string | null;
+          apellido: string | null;
+          cedula: string | null;
+          telefono: string | null;
+          email: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          id: string;
+          nombre?: string | null;
+          apellido?: string | null;
+          cedula?: string | null;
+          telefono?: string | null;
+          email?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          nombre?: string | null;
+          apellido?: string | null;
+          cedula?: string | null;
+          telefono?: string | null;
+          email?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
       };
     };
     Views: Record<string, never>;

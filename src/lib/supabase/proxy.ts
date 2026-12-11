@@ -3,23 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/types/database.types";
 import { getSupabaseEnv, hasSupabaseEnv } from "./env";
 import { logSupabaseError } from "./logError";
-
-const PROTECTED_PREFIXES = [
-  "/home",
-  "/history",
-  "/historial",
-  "/documentos",
-  "/gastos",
-  "/mantenimiento",
-  "/moto",
-  "/usuario",
-] as const;
-
-function isProtectedPath(pathname: string): boolean {
-  return PROTECTED_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
-  );
-}
+import { isProtectedPath } from "./protectedPaths";
 
 function redirectToLogin(request: NextRequest): NextResponse {
   return NextResponse.redirect(new URL("/login", request.url));

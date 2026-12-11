@@ -41,14 +41,14 @@ export function MaintenanceList({ views }: MaintenanceListProps) {
         return (
           <GlassCard key={view.id} className="flex items-center gap-4 p-4">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5">
-              <Icon size={19} strokeWidth={1.8} className="text-[#929894]" />
+              <Icon size={19} strokeWidth={1.8} className="text-[#A3A3A3]" />
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate font-bold">{nombre}</p>
-              <p className="mt-1 text-sm text-[#929894]">{metricText(view)}</p>
+              <p className="mt-1 text-sm text-[#A3A3A3]">{metricText(view)}</p>
             </div>
             {view.estado === "sin-datos" ? (
-              <span className="shrink-0 text-xs text-[#929894]">Sin datos</span>
+              <span className="shrink-0 text-xs text-[#A3A3A3]">Sin datos</span>
             ) : (
               <Badge status={URGENCY_BADGE[view.estado]} />
             )}

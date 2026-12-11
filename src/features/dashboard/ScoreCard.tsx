@@ -23,7 +23,7 @@ export function ScoreCard({ score }: ScoreCardProps) {
     <GlassCard className="flex items-center gap-5 p-5">
       <ProgressRing
         progress={score?.score ?? 0}
-        color={score === null ? "#929894" : scoreColor(score.score)}
+        color={score === null ? "#A3A3A3" : scoreColor(score.score)}
         label="MotoScore"
         display={score === null ? "—" : undefined}
         valueText={score === null ? "Sin datos suficientes" : undefined}
@@ -31,13 +31,13 @@ export function ScoreCard({ score }: ScoreCardProps) {
         strokeWidth={9}
       />
       <div className="min-w-0">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#929894]">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#A3A3A3]">
           MotoScore
         </p>
         <p className="mt-2 text-lg font-bold">
           {score === null ? "Sin datos suficientes" : "Estado de tu moto"}
         </p>
-        <p className="mt-1 text-sm text-[#929894]">
+        <p className="mt-1 text-sm text-[#A3A3A3]">
           {score === null
             ? "Registra lecturas y mantenimientos para calcularlo"
             : `${score.overdueCount} vencidos · ${score.urgentCount} urgentes`}

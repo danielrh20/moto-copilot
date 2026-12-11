@@ -43,14 +43,14 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0A0A0A",
+  themeColor: "#131313",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="es">
-      <body className={`${spaceGrotesk.variable} bg-[#0A0A0A] font-sans`}>
-        <div className="flex min-h-[100dvh] flex-col bg-[#0A0A0A]">
+      <body className={`${spaceGrotesk.variable} bg-[#131313] font-sans`}>
+        <div className="flex min-h-[100dvh] flex-col bg-[#131313]">
           <SerwistProvider
             swUrl="/serwist/sw.js"
             disable={process.env.NODE_ENV !== "production"}

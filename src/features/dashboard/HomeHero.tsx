@@ -1,6 +1,10 @@
-import { Bike, ShieldCheck } from "lucide-react";
+﻿"use client";
+
+import { motion, useReducedMotion } from "motion/react";
 import type { MotoScore } from "@/domain/maintenance";
 import { GlassCard } from "@/components/ui/GlassCard";
+import { MotoIllustration } from "@/components/ui/illustrations/MotoIllustration";
+import { useCountUp } from "@/hooks/useCountUp";
 import type { MotoRow } from "@/hooks/loadCurrentMoto";
 import type { MaintenanceView } from "./buildDashboard";
 import { getMaintenanceMeta } from "./maintenanceMeta";
@@ -12,76 +16,92 @@ export interface HomeHeroProps {
 }
 
 function buildMessage(hero: MaintenanceView | null): string {
-  if (hero === null) {
-    return "Registra tus mantenimientos para ver qué viene.";
-  }
-
+  if (hero === null) return "Registra tus mantenimientos para ver qué viene.";
   const nombre = getMaintenanceMeta(hero.tipo).nombre.toLowerCase();
-
-  if (hero.estado === "vencido") {
-    return `El ${nombre} está vencido. Revísalo cuanto antes.`;
-  }
-
-  if (hero.estado === "urgente") {
-    return `El ${nombre} está por vencer. Agenda una revisión.`;
-  }
-
-  if (hero.estado === "proximo") {
-    return `El ${nombre} se acerca. Mantente al día.`;
-  }
-
-  if (hero.estado === "sin-datos") {
-    return "Actualiza tu kilometraje para ver los próximos vencimientos.";
-  }
-
+  if (hero.estado === "vencido") return `El ${nombre} está vencido. Revísalo cuanto antes.`;
+  if (hero.estado === "urgente") return `El ${nombre} está por vencer. Agenda una revisión.`;
+  if (hero.estado === "proximo") return `El ${nombre} se acerca. Mantente al día.`;
+  if (hero.estado === "sin-datos") return "Actualiza tu kilometraje para ver los próximos vencimientos.";
   return "Todo al día. Tu moto te lo agradece.";
 }
 
-export function HomeHero({ moto, hero, score }: HomeHeroProps) {
+function scoreColor(score: number): string {
+  if (score >= 80) return "#C1EB1D";
+  if (score >= 60) return "#F59E0B";
+  return "#EF4444";
+}
+
+function ScoreRing({ score }: { readonly score: number }) {
+  const reduced = useReducedMotion() === true;
+  const animated = useCountUp(score);
+  const color = scoreColor(score);
+  const radius = 86;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (score / 100) * circumference;
+
   return (
-    <GlassCard className="relative overflow-hidden p-6">
+    <div className="relative mx-auto h-[220px] w-[220px]" role="img" aria-label={`MotoScore ${score}% al día`}>
+      <svg viewBox="0 0 220 220" className="h-full w-full -rotate-90">
+        <circle cx="110" cy="110" r={radius} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="14" />
+        <motion.circle
+          cx="110"
+          cy="110"
+          r={radius}
+          fill="none"
+          stroke={color}
+          strokeWidth="14"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          initial={reduced ? { strokeDashoffset: offset } : { strokeDashoffset: circumference }}
+          animate={{ strokeDashoffset: offset }}
+          transition={reduced ? { duration: 0 } : { duration: 1, ease: "easeOut" }}
+          style={{ filter: `drop-shadow(0 0 10px ${color}66)` }}
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+        <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#A3A3A3]">MotoScore</p>
+        <p className="mt-1 text-[44px] font-bold leading-none tracking-tight tabular-nums" style={{ color }}>
+          {animated}%
+        </p>
+        <p className="mt-1 text-[13px] font-medium text-[#A3A3A3]">al día</p>
+      </div>
+    </div>
+  );
+}
+
+export function HomeHero({ moto, hero, score }: HomeHeroProps) {
+  const color = score === null ? "#C1EB1D" : scoreColor(score.score);
+
+  return (
+    <GlassCard className="relative overflow-hidden px-6 pb-6 pt-7">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[#C1EB1D]/10 blur-3xl"
+        className="pointer-events-none absolute left-1/2 top-0 h-56 w-56 -translate-x-1/2 rounded-full blur-3xl"
+        style={{ backgroundColor: `${color}14` }}
       />
-
-      <div className="relative flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#929894]">
-            Tu moto
-          </p>
-          <h2 className="mt-2 text-3xl font-bold leading-tight">
-            {moto.marca} {moto.modelo}
-          </h2>
-          <p className="mt-3 max-w-[17rem] text-sm leading-relaxed text-[#929894]">
-            {buildMessage(hero)}
-          </p>
+      <div className="relative">
+        <p className="text-center text-[13px] font-semibold uppercase tracking-[0.18em] text-[#A3A3A3]">
+          {moto.marca} {moto.modelo}
+        </p>
+        <div className="mt-4">
+          {score !== null ? (
+            <ScoreRing score={score.score} />
+          ) : (
+            <div className="mx-auto flex h-[220px] w-[220px] items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-center">
+              <div>
+                <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#A3A3A3]">MotoScore</p>
+                <p className="mt-2 text-[28px] font-bold text-[#F5F5F5]">Sin datos</p>
+              </div>
+            </div>
+          )}
         </div>
-
-        <span
-          aria-hidden="true"
-          className="flex h-20 w-20 shrink-0 items-center justify-center rounded-[28px] bg-[#C1EB1D] text-[#101300] shadow-[0_12px_32px_rgba(193,235,29,0.25)]"
-        >
-          <Bike size={38} strokeWidth={1.7} />
-        </span>
+        <div className="mx-auto -mt-2 max-w-[260px]">
+          <MotoIllustration color={color} className="h-auto w-full" />
+        </div>
+        <p className="mx-auto mt-2 max-w-[22rem] text-center text-[16px] leading-relaxed text-[#A3A3A3]">
+          {buildMessage(hero)}
+        </p>
       </div>
-
-      {score !== null && (
-        <div className="relative mt-5 inline-flex items-center gap-2 rounded-full border border-[#C1EB1D]/25 bg-[#C1EB1D]/10 px-3 py-1.5">
-          <ShieldCheck
-            size={15}
-            strokeWidth={1.9}
-            className="text-[#C1EB1D]"
-            aria-hidden="true"
-          />
-          <span className="text-xs font-semibold text-[#929894]">
-            MotoScore
-          </span>
-          <span className="text-sm font-bold text-[#C1EB1D]">
-            {score.score}
-          </span>
-        </div>
-      )}
     </GlassCard>
   );
 }

@@ -7,7 +7,7 @@ export function GlassCard({ className, ...props }: GlassCardProps) {
   return (
     <div
       className={cn(
-        "rounded-3xl border border-white/10 bg-[#1A1A1A]/70 backdrop-blur-xl",
+        "rounded-3xl border border-white/5 bg-[#1A1A1A]",
         className,
       )}
       {...props}

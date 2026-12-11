@@ -18,11 +18,11 @@ export function LoginPromptModal({ onClose }: LoginPromptModalProps) {
 
   return (
     <ModalShell
-      title="Inicia sesión para guardar tus datos"
+      title="Inicia sesión para guardar"
       titleId="login-prompt-title"
       onClose={onClose}
     >
-      <p className="mt-3 text-sm text-[#929894]">
+      <p className="mt-3 text-sm text-[#A3A3A3]">
         Puedes explorar el Home como invitado. Entra o crea una cuenta para
         registrar tu moto y su mantenimiento.
       </p>

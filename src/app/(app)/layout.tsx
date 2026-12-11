@@ -24,7 +24,7 @@ export default async function AppLayout({
   }
 
   return (
-    <div className="flex min-h-[100dvh] flex-1 flex-col bg-[#0A0A0A] text-[#F5F5F5]">
+    <div className="flex min-h-[100dvh] flex-1 flex-col bg-[#131313] text-[#F9F9F9]">
       <main className="mx-auto w-full max-w-md px-5 pb-32 pt-[calc(env(safe-area-inset-top,0px)+4.5rem)]">
         {children}
       </main>

@@ -1,14 +1,52 @@
 "use client";
 
-import { useState, type FormEvent, type ChangeEvent } from "react";
+import { Camera, Check, ChevronDown, ChevronRight } from "lucide-react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import { ModalShell } from "@/components/modals/ModalShell";
-import { BigInput } from "@/components/ui/BigInput";
-import { PillButton } from "@/components/ui/PillButton";
-import { getMaintenanceMeta } from "@/features/dashboard/maintenanceMeta";
+import {
+  getMaintenanceLogTitle,
+  getMaintenanceMeta,
+} from "@/features/dashboard/maintenanceMeta";
 import { createMaintenanceLog } from "@/features/maintenance/actions";
 import { MAINTENANCE_TYPE_IDS } from "@/features/motorcycles/maintenanceTypes";
+import { useMaintenances } from "@/hooks/useMaintenances";
+import { createClient } from "@/lib/supabase/client";
+import { cn } from "@/lib/utils/cn";
+import { isValidIsoDate } from "@/lib/validation/input";
 import type { MutationField } from "@/lib/forms/mutationResult";
-import { createClient } from "@/lib/supabase/client"; // Asegúrate de que esta ruta sea la correcta en tu proyecto
+
+const NUMBER_FORMAT = new Intl.NumberFormat("es-CO");
+const SHORT_DATE = new Intl.DateTimeFormat("es-CO", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+function formatDate(iso: string): string {
+  if (!isValidIsoDate(iso)) {
+    return "Selecciona";
+  }
+
+  const parts = SHORT_DATE.formatToParts(new Date(`${iso}T00:00:00Z`));
+  const day = parts.find((part) => part.type === "day")?.value ?? "";
+  const month = (parts.find((part) => part.type === "month")?.value ?? "").replace(
+    ".",
+    "",
+  );
+  const year = parts.find((part) => part.type === "year")?.value ?? "";
+
+  return `${day} ${month} ${year}`;
+}
+
+function formatNumeric(value: string): string {
+  if (value === "") {
+    return "";
+  }
+
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? NUMBER_FORMAT.format(parsed) : value;
+}
 
 export interface MaintenanceLogModalProps {
   readonly currentKm: number;
@@ -25,6 +63,7 @@ export function MaintenanceLogModal({
   onClose,
   onSuccess,
 }: MaintenanceLogModalProps) {
+  const maintenancesState = useMaintenances();
   const [tipo, setTipo] = useState<string>(
     MAINTENANCE_TYPE_IDS.some((id) => id === initialTipo)
       ? initialTipo
@@ -34,8 +73,7 @@ export function MaintenanceLogModal({
   const [km, setKm] = useState("");
   const [costo, setCosto] = useState("");
   const [notas, setNotas] = useState("");
-  
-  // Estados para la foto
+
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [fotoUrl, setFotoUrl] = useState<string | null>(null);
@@ -54,23 +92,23 @@ export function MaintenanceLogModal({
 
     try {
       const supabase = createClient();
-      const fileExt = selected.name.split('.').pop();
+      const fileExt = selected.name.split(".").pop();
       const fileName = `${Date.now()}.${fileExt}`;
-      
+
       const { error: uploadError } = await supabase.storage
-        .from('facturas')
+        .from("facturas")
         .upload(fileName, selected);
-        
+
       if (uploadError) {
         throw new Error(uploadError.message);
       }
-      
-      const { data: { publicUrl } } = supabase.storage
-        .from('facturas')
-        .getPublicUrl(fileName);
-        
+
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from("facturas").getPublicUrl(fileName);
+
       setFotoUrl(publicUrl);
-    } catch (err) {
+    } catch {
       setError("Error al subir la foto. Intenta de nuevo.");
       setFile(null);
     } finally {
@@ -95,7 +133,7 @@ export function MaintenanceLogModal({
       km,
       costo,
       notas,
-      foto_url: fotoUrl, // Pasamos la URL de la foto
+      foto_url: fotoUrl,
     });
 
     if (result.ok) {
@@ -110,7 +148,7 @@ export function MaintenanceLogModal({
   }
 
   function errorFor(target: MutationField): string | undefined {
-    return field === target ? error ?? undefined : undefined;
+    return field === target ? (error ?? undefined) : undefined;
   }
 
   function handleClose() {
@@ -119,42 +157,55 @@ export function MaintenanceLogModal({
     }
   }
 
+  const { Icon } = getMaintenanceMeta(tipo);
+  const logTitle = getMaintenanceLogTitle(tipo);
+  const maintenance = (maintenancesState.data ?? []).find(
+    (item) => item.tipo === tipo,
+  );
+  const intervalKm = maintenance?.intervalo_km ?? null;
+  const baseKm = km === "" ? currentKm : Number(km);
+  const nextKm =
+    intervalKm !== null && intervalKm > 0 && Number.isFinite(baseKm)
+      ? baseKm + intervalKm
+      : null;
+
   return (
     <ModalShell
-      title="Ya lo hice"
+      title="Registrar"
       titleId="maintenance-log-title"
       onClose={handleClose}
+      onBack={handleClose}
     >
-      <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+      <form onSubmit={handleSubmit} className="mt-5 space-y-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#929894]">
-            ¿Qué le hiciste a la moto?
-          </p>
-          <div className="mt-3 grid grid-cols-3 gap-2">
-            {MAINTENANCE_TYPE_IDS.map((id) => {
-              const { nombre, Icon } = getMaintenanceMeta(id);
-              const selected = tipo === id;
-
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => setTipo(id)}
-                  disabled={saving || uploading}
-                  className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border p-2 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1EB1D] motion-reduce:transition-none ${
-                    selected
-                      ? "border-[#C1EB1D] bg-[#C1EB1D]/10 text-[#F5F5F5]"
-                      : "border-white/10 bg-white/5 text-[#929894]"
-                  }`}
-                >
-                  <Icon size={20} strokeWidth={1.8} />
-                  <span className="w-full truncate text-[10px] font-semibold">
-                    {nombre}
-                  </span>
-                </button>
-              );
-            })}
+          <div className="relative">
+            <div className="flex items-center gap-3 rounded-3xl bg-[#C1EB1D] p-4 text-[#131313] transition-shadow focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#C1EB1D]">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#131313] text-[#C1EB1D]">
+                <Icon size={20} strokeWidth={1.9} aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1 truncate text-[17px] font-bold">
+                {logTitle}
+              </span>
+              <ChevronDown
+                size={20}
+                strokeWidth={2}
+                aria-hidden="true"
+                className="shrink-0"
+              />
+            </div>
+            <select
+              aria-label="Tipo de mantenimiento"
+              value={tipo}
+              onChange={(event) => setTipo(event.target.value)}
+              disabled={saving || uploading}
+              className="absolute inset-0 h-full w-full cursor-pointer appearance-none rounded-3xl opacity-0 [color-scheme:dark] disabled:cursor-not-allowed"
+            >
+              {MAINTENANCE_TYPE_IDS.map((id) => (
+                <option key={id} value={id}>
+                  {getMaintenanceLogTitle(id)}
+                </option>
+              ))}
+            </select>
           </div>
           {errorFor("tipo") !== undefined && (
             <p role="alert" className="mt-2 text-xs text-[#FF5D5D]">
@@ -162,61 +213,168 @@ export function MaintenanceLogModal({
             </p>
           )}
         </div>
-        <BigInput
-          label="Kilometraje"
-          type="number"
-          value={km}
-          onChange={(event) => setKm(event.target.value)}
-          hint={`Lectura actual: ${currentKm} km`}
-          error={errorFor("km")}
-          inputMode="numeric"
-          disabled={saving || uploading}
-        />
-        <BigInput
-          label="Fecha"
-          type="date"
-          value={fecha}
-          onChange={(event) => setFecha(event.target.value)}
-          error={errorFor("fecha")}
-          disabled={saving || uploading}
-          className="text-xl [color-scheme:dark]"
-        />
-        <BigInput
-          label="Costo (COP, opcional)"
-          value={costo}
-          onChange={(event) => setCosto(event.target.value)}
-          hint="Ej. 45000"
-          error={errorFor("costo")}
-          className="text-2xl"
-          inputMode="decimal"
-          step="0.01"
-          disabled={saving || uploading}
-        />
-        <BigInput
-          label="Notas (opcional)"
-          type="text"
-          value={notas}
-          onChange={(event) => setNotas(event.target.value)}
-          error={errorFor("notas")}
-          className="text-base text-left"
-          maxLength={500}
-          disabled={saving || uploading}
-        />
 
-        {/* Input para la foto */}
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#929894] mb-2">
-            Foto de la factura (opcional)
-          </p>
-          <input 
-            type="file" 
-            accept="image/*" 
-            onChange={handleFileChange} 
+        <div className="grid grid-cols-2 gap-3">
+          <div className="relative rounded-3xl border border-white/5 bg-[#1C1C1F] p-4 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#C1EB1D]">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A3A3A3]">
+              Fecha
+            </p>
+            <p className="mt-2 text-[15px] font-bold text-[#F9F9F9]">
+              {formatDate(fecha)}
+            </p>
+            <input
+              type="date"
+              aria-label="Fecha"
+              value={fecha}
+              onChange={(event) => setFecha(event.target.value)}
+              disabled={saving || uploading}
+              className="absolute inset-0 h-full w-full cursor-pointer opacity-0 [color-scheme:dark] disabled:cursor-not-allowed"
+            />
+            {errorFor("fecha") !== undefined && (
+              <p role="alert" className="mt-2 text-xs text-[#FF5D5D]">
+                {errorFor("fecha")}
+              </p>
+            )}
+          </div>
+
+          <div className="rounded-3xl border border-white/5 bg-[#1C1C1F] p-4">
+            <label
+              htmlFor="maintenance-log-km"
+              className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A3A3A3]"
+            >
+              Kilometraje
+            </label>
+            <div className="mt-2 flex items-baseline gap-1">
+              <input
+                id="maintenance-log-km"
+                type="text"
+                inputMode="numeric"
+                value={formatNumeric(km)}
+                onChange={(event) =>
+                  setKm(event.target.value.replace(/\D/g, ""))
+                }
+                placeholder={NUMBER_FORMAT.format(currentKm)}
+                disabled={saving || uploading}
+                className="w-full min-w-0 border-0 bg-transparent text-[15px] font-bold text-[#F9F9F9] outline-none placeholder:text-[#A3A3A3] disabled:opacity-50"
+              />
+              <span className="text-[11px] font-medium text-[#A3A3A3]">km</span>
+            </div>
+            {errorFor("km") !== undefined && (
+              <p role="alert" className="mt-2 text-xs text-[#FF5D5D]">
+                {errorFor("km")}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="rounded-3xl border border-[#C1EB1D] bg-[#1C1C1F] p-4">
+          <label
+            htmlFor="maintenance-log-cost"
+            className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A3A3A3]"
+          >
+            Costo
+          </label>
+          <div className="mt-2 flex items-baseline gap-1">
+            <span className="text-[15px] font-bold text-[#C1EB1D]">$</span>
+            <input
+              id="maintenance-log-cost"
+              type="text"
+              inputMode="numeric"
+              value={formatNumeric(costo)}
+              onChange={(event) =>
+                setCosto(event.target.value.replace(/\D/g, ""))
+              }
+              placeholder="58.000"
+              disabled={saving || uploading}
+              className="w-full min-w-0 border-0 bg-transparent text-[15px] font-bold text-[#F9F9F9] outline-none placeholder:text-[#A3A3A3] disabled:opacity-50"
+            />
+          </div>
+          {errorFor("costo") !== undefined && (
+            <p role="alert" className="mt-2 text-xs text-[#FF5D5D]">
+              {errorFor("costo")}
+            </p>
+          )}
+        </div>
+
+        <div className="rounded-3xl border border-white/5 bg-[#1C1C1F] p-4">
+          <label
+            htmlFor="maintenance-log-note"
+            className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A3A3A3]"
+          >
+            Nota
+          </label>
+          <input
+            id="maintenance-log-note"
+            type="text"
+            value={notas}
+            onChange={(event) => setNotas(event.target.value)}
+            maxLength={500}
+            placeholder="Aceite 10W-40"
             disabled={saving || uploading}
-            className="block w-full text-sm text-[#929894] file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[#C1EB1D] file:text-black hover:file:bg-[#a8c918] transition-colors"
+            className="mt-2 w-full border-0 bg-transparent text-[15px] font-semibold text-[#F9F9F9] outline-none placeholder:text-[#A3A3A3] disabled:opacity-50"
           />
-          {uploading && <p className="text-xs text-[#C1EB1D] mt-1 animate-pulse">Subiendo foto...</p>}
-          {fotoUrl && !uploading && <p className="text-xs text-[#C1EB1D] mt-1">✓ Foto lista</p>}
+          {errorFor("notas") !== undefined && (
+            <p role="alert" className="mt-2 text-xs text-[#FF5D5D]">
+              {errorFor("notas")}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label
+            className={cn(
+              "flex min-h-[56px] w-full cursor-pointer items-center justify-center gap-2 rounded-3xl border border-white/10 bg-[#1C1C1F] px-4 text-[13px] font-semibold text-[#F9F9F9] transition-colors hover:bg-[#232327] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#C1EB1D] motion-reduce:transition-none",
+              (saving || uploading) && "pointer-events-none opacity-60",
+            )}
+          >
+            <Camera
+              size={18}
+              strokeWidth={1.9}
+              aria-hidden="true"
+              className="shrink-0 text-[#C1EB1D]"
+            />
+            <span className="truncate">
+              {uploading
+                ? "Subiendo foto..."
+                : fotoUrl !== null
+                  ? "Foto lista"
+                  : "Adjuntar foto de la factura"}
+            </span>
+            <span className="shrink-0 text-[11px] font-medium text-[#A3A3A3]">
+              (opcional)
+            </span>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleFileChange}
+              disabled={saving || uploading}
+              className="sr-only"
+            />
+          </label>
+          {file !== null && fotoUrl === null && !uploading && (
+            <p className="mt-2 truncate text-center text-[11px] text-[#A3A3A3]">
+              {file.name}
+            </p>
+          )}
+        </div>
+
+        <div className="flex items-start gap-3 rounded-3xl border border-white/5 bg-[#1C1C1F] p-4">
+          <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#C1EB1D]/10 text-[#C1EB1D]">
+            <Check size={16} strokeWidth={2.2} aria-hidden="true" />
+          </span>
+          <p className="text-[12px] leading-relaxed text-[#A3A3A3]">
+            Al guardar, el ciclo se reinicia
+            {nextKm !== null ? (
+              <>
+                {" "}
+                y el próximo cambio será a los{" "}
+                <span className="font-semibold text-[#F9F9F9]">
+                  {NUMBER_FORMAT.format(nextKm)} km
+                </span>
+              </>
+            ) : null}
+            .
+          </p>
         </div>
 
         {field === "general" && error !== null && (
@@ -224,18 +382,31 @@ export function MaintenanceLogModal({
             {error}
           </p>
         )}
-        <div className="flex gap-3 pt-1">
-          <PillButton type="submit" className="flex-1" disabled={saving || uploading}>
-            {saving ? "Guardando..." : uploading ? "Espera..." : "¡Listo!"}
-          </PillButton>
-          <PillButton
-            variant="secondary"
-            onClick={handleClose}
-            disabled={saving || uploading}
+
+        <button
+          type="submit"
+          disabled={saving || uploading}
+          className="relative flex min-h-[68px] w-full items-center justify-center rounded-3xl border border-white/5 bg-[#1C1C1F] p-3 transition-colors hover:bg-[#232327] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1EB1D] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
+        >
+          <span className="absolute left-3 grid h-11 w-11 place-items-center rounded-full bg-[#C1EB1D] text-[#131313]">
+            <Check size={20} strokeWidth={2.2} aria-hidden="true" />
+          </span>
+          <span className="text-base font-semibold text-[#F9F9F9]">
+            {saving
+              ? "Guardando..."
+              : uploading
+                ? "Espera..."
+                : "Desliza para guardar"}
+          </span>
+          <span
+            aria-hidden="true"
+            className="absolute right-4 flex items-center text-[#A3A3A3]"
           >
-            Cancelar
-          </PillButton>
-        </div>
+            <ChevronRight size={17} strokeWidth={2.2} />
+            <ChevronRight size={17} strokeWidth={2.2} className="-ml-2" />
+            <ChevronRight size={17} strokeWidth={2.2} className="-ml-2" />
+          </span>
+        </button>
       </form>
     </ModalShell>
   );

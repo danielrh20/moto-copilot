@@ -74,7 +74,7 @@ export function SnoozeMaintenanceModal({
                 className={`min-h-14 rounded-2xl border px-3 text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1EB1D] motion-reduce:transition-none ${
                   active
                     ? "border-[#C1EB1D] bg-[#C1EB1D]/10 text-[#F5F5F5]"
-                    : "border-white/10 bg-white/5 text-[#929894] hover:bg-white/10"
+                    : "border-white/10 bg-white/5 text-[#A3A3A3] hover:bg-white/10"
                 }`}
               >
                 {option.label}

@@ -18,14 +18,14 @@ Las imágenes compartidas son referencias de dirección visual, no pantallas def
 Los siguientes valores son semillas y deben validarse visualmente:
 ```css
 :root {
-  --background: #0A0A0A;
-  --foreground: #0A0A0A;
-  --surface: #171918;
-  --surface-raised: #202321;
-  --border: #343936;
-  --muted: #929894;
+  --background: #131313;
+  --foreground: #F9F9F9;
+  --surface: #1C1C1F;
+  --surface-raised: #232327;
+  --border: #2E2E33;
+  --muted: #A3A3A3;
   --accent: #C1EB1D;
-  --accent-foreground: #101300;
+  --accent-foreground: #131313;
   --danger: #FF5D5D;
   --warning: #F5B942;
   --success: #9BD94A;

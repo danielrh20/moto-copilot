@@ -1,17 +1,18 @@
 "use client";
 
-import { ClipboardCheck, Plus, ShieldCheck, type LucideIcon } from "lucide-react";
+import { ClipboardCheck, Plus, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { Header } from "@/components/layout/Header";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { GlassCard } from "@/components/ui/GlassCard";
-import { PillButton } from "@/components/ui/PillButton";
+import { ProgressRing } from "@/components/ui/ProgressRing";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useReferenceDate } from "@/features/dashboard/useReferenceDate";
 import { diffDays } from "@/domain/maintenance/date";
 import { useMoto } from "@/hooks/useMoto";
 import { isValidIsoDate } from "@/lib/validation/input";
+import { cn } from "@/lib/utils/cn";
 
 interface DocState {
   readonly days: number | null;
@@ -23,7 +24,7 @@ interface DocState {
 
 function docState(expiration: string | null, referenceDate: string): DocState {
   if (expiration === null || !isValidIsoDate(expiration)) {
-    return { days: null, label: "Sin fecha registrada", color: "#929894", bg: "rgba(255,255,255,0.04)", progress: 0 };
+    return { days: null, label: "Sin fecha registrada", color: "#A3A3A3", bg: "rgba(255,255,255,0.04)", progress: 0 };
   }
 
   const days = diffDays(referenceDate, expiration);
@@ -59,56 +60,142 @@ function docState(expiration: string | null, referenceDate: string): DocState {
   };
 }
 
+const SHORT_DATE = new Intl.DateTimeFormat("es-CO", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
 function formatDate(iso: string | null): string {
   if (iso === null || !isValidIsoDate(iso)) return "Sin fecha";
-  return new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
-    new Date(`${iso}T00:00:00Z`),
-  );
+  const parts = SHORT_DATE.formatToParts(new Date(`${iso}T00:00:00Z`));
+  const day = parts.find((part) => part.type === "day")?.value ?? "";
+  const month = (parts.find((part) => part.type === "month")?.value ?? "").replace(".", "");
+  const year = parts.find((part) => part.type === "year")?.value ?? "";
+  return `${day} ${month} ${year}`;
+}
+
+function statusLabel(days: number | null): string {
+  if (days === null) return "Sin fecha";
+  if (days < 0) return "Vencido";
+  if (days <= 30) return "Por vencer";
+  return "Vigente";
+}
+
+function daysText(days: number | null): { readonly value: string; readonly unit: string } {
+  if (days === null) return { value: "—", unit: "" };
+  const absolute = Math.abs(days);
+  return { value: String(absolute), unit: absolute === 1 ? "día" : "días" };
 }
 
 interface DocCardProps {
-  readonly title: string;
-  readonly Icon: LucideIcon;
   readonly expiration: string | null;
   readonly referenceDate: string;
 }
 
-function DocCard({ title, Icon, expiration, referenceDate }: DocCardProps) {
+function SoatCard({ expiration, referenceDate }: DocCardProps) {
   const state = docState(expiration, referenceDate);
+  const { value, unit } = daysText(state.days);
+  const badge = statusLabel(state.days);
+  const badgeClass =
+    state.days !== null && state.days < 0
+      ? "bg-[#EF4444] text-white"
+      : state.days !== null && state.days <= 30
+        ? "bg-[#131313] text-[#C1EB1D]"
+        : "bg-[#131313]/10 text-[#131313]";
 
   return (
-    <GlassCard className="p-6" style={{ borderColor: `${state.color}33`, background: state.bg }}>
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/5" style={{ color: state.color }}>
-            <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
+    <section
+      aria-label="SOAT"
+      className="relative overflow-hidden rounded-3xl bg-[#C1EB1D] p-5 text-[#131313]"
+    >
+      <span
+        className={cn(
+          "absolute right-4 top-4 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider",
+          badgeClass,
+        )}
+      >
+        {badge}
+      </span>
+
+      <div className="mt-1">
+        <p className="text-lg font-bold leading-none">SOAT</p>
+        <p className="mt-2 text-sm font-medium text-[#131313]/60">
+          Vence el {formatDate(expiration)}
+        </p>
+      </div>
+
+      <div className="mt-10 flex items-end justify-between gap-4">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#131313]/50">
+          Restante
+        </p>
+        <p className="flex items-baseline gap-1 text-[#131313]">
+          <span className="text-4xl font-bold leading-none tracking-tight tabular-nums">
+            {value}
           </span>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#929894]">{title}</p>
-            <p className="mt-0.5 text-sm text-[#929894]">Vence: {formatDate(expiration)}</p>
-          </div>
-        </div>
-        <span className="rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wider" style={{ color: state.color, borderColor: `${state.color}44`, background: `${state.color}12` }}>
-          {state.days !== null && state.days < 0 ? "Vencido" : state.days !== null && state.days <= 30 ? "Por vencer" : "Vigente"}
-        </span>
+          {unit !== "" && (
+            <span className="text-sm font-semibold text-[#131313]/60">{unit}</span>
+          )}
+        </p>
       </div>
 
-      <div className="mt-6 flex items-baseline gap-2">
-        <span className="text-5xl font-bold leading-none tracking-tight tabular-nums" style={{ color: state.color }}>
-          {state.days === null ? "—" : Math.abs(state.days)}
-        </span>
-        <span className="text-sm font-semibold text-[#929894]">
-          {state.days === null ? "" : state.days < 0 ? (Math.abs(state.days) === 1 ? "día vencido" : "días vencidos") : state.days === 1 ? "día restante" : "días restantes"}
-        </span>
-      </div>
-
-      <div className="mt-5 h-2 w-full overflow-hidden rounded-full bg-white/10">
+      <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-[#131313]/15">
         <div
-          className="h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none"
-          style={{ width: `${state.progress}%`, backgroundColor: state.color, boxShadow: `0 0 12px ${state.color}66` }}
+          className="h-full rounded-full bg-[#131313] transition-[width] duration-500 ease-out motion-reduce:transition-none"
+          style={{ width: `${state.progress}%` }}
         />
       </div>
-    </GlassCard>
+    </section>
+  );
+}
+
+function TecnoCard({ expiration, referenceDate }: DocCardProps) {
+  const state = docState(expiration, referenceDate);
+  const { value, unit } = daysText(state.days);
+  const badgeClass =
+    state.days !== null && state.days < 0
+      ? "bg-[#EF4444]/15 text-[#FF9B9B]"
+      : "bg-[#C1EB1D]/15 text-[#D8F57A]";
+
+  return (
+    <section
+      aria-label="Tecnomecánica"
+      className="relative rounded-3xl border border-white/10 bg-[#1C1C1F] p-5"
+    >
+      <span
+        className={cn(
+          "absolute right-4 top-4 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider",
+          badgeClass,
+        )}
+      >
+        {statusLabel(state.days)}
+      </span>
+
+      <div className="mt-1 pr-24">
+        <p className="text-lg font-bold leading-none text-[#F9F9F9]">Tecnomecánica</p>
+        <p className="mt-2 text-sm font-medium text-[#A3A3A3]">
+          Vence el {formatDate(expiration)}
+        </p>
+      </div>
+
+      <div className="mt-6 flex items-end justify-between gap-4">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#A3A3A3]">
+          Restante
+        </p>
+        <ProgressRing
+          progress={state.progress}
+          color={state.color}
+          size={96}
+          strokeWidth={8}
+          label="Días restantes de tecnomecánica"
+          display={value}
+          caption={unit === "" ? undefined : unit}
+          displayClassName="text-3xl"
+          valueText={unit === "" ? "Sin datos" : `${value} ${unit}`}
+        />
+      </div>
+    </section>
   );
 }
 
@@ -126,8 +213,8 @@ export function DocumentsView() {
       <>
         <Header title="Documentos" />
         <div className="space-y-4" role="status" aria-label="Cargando documentos">
-          <Skeleton className="h-44 rounded-3xl" />
-          <Skeleton className="h-44 rounded-3xl" />
+          <Skeleton className="h-48 rounded-3xl" />
+          <Skeleton className="h-48 rounded-3xl" />
         </div>
       </>
     );
@@ -155,19 +242,24 @@ export function DocumentsView() {
     <>
       <Header title="Documentos" />
       <div className="space-y-5 pb-4">
-        <DocCard title="SOAT" Icon={ShieldCheck} expiration={moto.soat_expira} referenceDate={referenceDate} />
-        <DocCard title="Tecnomecánica" Icon={ClipboardCheck} expiration={moto.tecno_expira} referenceDate={referenceDate} />
+        <SoatCard expiration={moto.soat_expira} referenceDate={referenceDate} />
+        <TecnoCard expiration={moto.tecno_expira} referenceDate={referenceDate} />
 
         <section aria-labelledby="other-docs-title" className="space-y-3">
-          <div className="flex items-center justify-between gap-3">
-            <h2 id="other-docs-title" className="text-lg font-bold">Otros vencimientos</h2>
-            <PillButton variant="secondary" className="gap-1 px-4 text-xs" onClick={() => setOtherOpen((v) => !v)}>
-              <Plus size={14} aria-hidden="true" /> Agregar
-            </PillButton>
-          </div>
+          <h2 id="other-docs-title" className="text-lg font-bold">Otros vencimientos</h2>
+          <button
+            type="button"
+            onClick={() => setOtherOpen((value) => !value)}
+            className="flex min-h-14 w-full items-center justify-center gap-2 rounded-3xl border border-dashed border-white/15 bg-[#1C1C1F]/60 text-sm font-semibold text-[#A3A3A3] transition-colors hover:border-[#C1EB1D]/40 hover:text-[#F9F9F9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1EB1D] motion-reduce:transition-none"
+          >
+            <Plus size={16} strokeWidth={2} aria-hidden="true" />
+            Agregar
+          </button>
           {otherOpen ? (
             <GlassCard className="p-5">
-              <p className="text-sm text-[#929894]">Impuesto, licencia y otros vencimientos estarán disponibles próximamente.</p>
+              <p className="text-sm text-[#A3A3A3]">
+                Impuesto, licencia y otros vencimientos estarán disponibles próximamente.
+              </p>
             </GlassCard>
           ) : null}
         </section>

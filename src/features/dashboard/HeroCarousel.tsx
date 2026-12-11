@@ -51,7 +51,7 @@ export function HeroCarousel({ score, onRegisterMoto }: HeroCarouselProps) {
                   aria-hidden="true"
                 />
               </span>
-              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#929894]">
+              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#A3A3A3]">
                 {score === null ? "Consejo" : "MotoScore"}
               </span>
             </div>
@@ -60,7 +60,7 @@ export function HeroCarousel({ score, onRegisterMoto }: HeroCarouselProps) {
                 <h2 className="text-xl font-bold leading-snug">
                   Mantén tu moto al día y evita reparaciones costosas.
                 </h2>
-                <p className="mt-3 text-sm text-[#929894]">
+                <p className="mt-3 text-sm text-[#A3A3A3]">
                   Un chequeo a tiempo siempre sale más barato.
                 </p>
               </div>
@@ -69,7 +69,7 @@ export function HeroCarousel({ score, onRegisterMoto }: HeroCarouselProps) {
                 <p className="text-5xl font-bold leading-none text-[#C1EB1D]">
                   {score.score}
                 </p>
-                <p className="mt-3 text-sm text-[#929894]">
+                <p className="mt-3 text-sm text-[#A3A3A3]">
                   {score.overdueCount} vencidos · {score.urgentCount} urgentes
                 </p>
               </div>

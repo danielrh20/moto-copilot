@@ -35,7 +35,7 @@ export function ActivityGrid({
         <h2 id="activity-title" className="text-lg font-bold">
           Mi Actividad
         </h2>
-        <span className="text-xs text-[#929894]">Próximos vencimientos</span>
+        <span className="text-xs text-[#A3A3A3]">Próximos vencimientos</span>
       </div>
       <div className="grid grid-cols-3 gap-3">
         {trackedViews.length === 0 ? (
@@ -59,7 +59,7 @@ export function ActivityGrid({
               view !== undefined && view.estado !== "sin-datos"
                 ? view.estado
                 : null;
-            const color = urgency === null ? "#929894" : URGENCY_COLOR[urgency];
+            const color = urgency === null ? "#A3A3A3" : URGENCY_COLOR[urgency];
             const unit =
               metric === null
                 ? "sin registrar"
@@ -83,7 +83,7 @@ export function ActivityGrid({
                   <Icon
                     size={18}
                     strokeWidth={1.8}
-                    className="text-[#929894]"
+                    className="text-[#A3A3A3]"
                     aria-hidden="true"
                   />
                 </span>
@@ -96,7 +96,7 @@ export function ActivityGrid({
                 >
                   {metric?.value ?? "—"}
                 </p>
-                <p className="mt-1 truncate text-[10px] text-[#929894]">
+                <p className="mt-1 truncate text-[10px] text-[#A3A3A3]">
                   {unit}
                 </p>
                 <p

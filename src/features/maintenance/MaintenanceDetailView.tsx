@@ -1,44 +1,54 @@
 "use client";
 
-import { ArrowLeft, Calendar, Gauge, Wrench } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  ChevronRight,
+  Clock,
+  SlidersHorizontal,
+  Wrench,
+} from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Header } from "@/components/layout/Header";
 import { IntervalAdjustModal } from "@/components/modals/IntervalAdjustModal";
 import { MaintenanceLogModal } from "@/components/modals/MaintenanceLogModal";
 import { SnoozeMaintenanceModal } from "@/components/modals/SnoozeMaintenanceModal";
-import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { PillButton } from "@/components/ui/PillButton";
+import { ProgressRing } from "@/components/ui/ProgressRing";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { addDays } from "@/domain/maintenance/date";
+import { addDays, diffDays } from "@/domain/maintenance/date";
 import { buildDashboard } from "@/features/dashboard/buildDashboard";
 import { getMaintenanceMeta } from "@/features/dashboard/maintenanceMeta";
-import {
-  formatMetric,
-  URGENCY_BADGE,
-  URGENCY_COLOR,
-  urgencyProgress,
-} from "@/features/dashboard/urgency";
+import { URGENCY_COLOR } from "@/features/dashboard/urgency";
 import { useReferenceDate } from "@/features/dashboard/useReferenceDate";
 import { useKmRecords } from "@/hooks/useKmRecords";
 import { useMaintenances } from "@/hooks/useMaintenances";
 import { useMoto } from "@/hooks/useMoto";
+import { cn } from "@/lib/utils/cn";
 
-
-const MUTED_COLOR = "#929894";
+const MUTED_COLOR = "#A3A3A3";
 const NUMBER_FORMAT = new Intl.NumberFormat("es-CO");
 const AVG_FORMAT = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 1 });
-const DATE_FORMAT = new Intl.DateTimeFormat("es-CO", {
+const SHORT_DATE = new Intl.DateTimeFormat("es-CO", {
   day: "numeric",
-  month: "long",
+  month: "short",
   timeZone: "UTC",
 });
+const SHORT_MONTH = new Intl.DateTimeFormat("es-CO", {
+  month: "short",
+  timeZone: "UTC",
+});
+const RULER_MARKS = 20;
 
-function formatDate(iso: string): string {
-  return DATE_FORMAT.format(new Date(`${iso}T00:00:00Z`));
+function formatShortDate(iso: string): string {
+  const parts = SHORT_DATE.formatToParts(new Date(`${iso}T00:00:00Z`));
+  const day = parts.find((part) => part.type === "day")?.value ?? "";
+  const month = (parts.find((part) => part.type === "month")?.value ?? "").replace(".", "");
+  return `${day} ${month}`;
 }
 
 function formatRange(dueDate: string): string {
@@ -51,14 +61,37 @@ function formatRange(dueDate: string): string {
     startDate.getUTCFullYear() === endDate.getUTCFullYear();
 
   if (sameMonth) {
-    const month = new Intl.DateTimeFormat("es-CO", {
-      month: "long",
-      timeZone: "UTC",
-    }).format(endDate);
-    return `Entre el ${startDate.getUTCDate()} y el ${endDate.getUTCDate()} de ${month}`;
+    const month = SHORT_MONTH.format(endDate).replace(".", "");
+    return `${startDate.getUTCDate()} - ${endDate.getUTCDate()} ${month}`;
   }
 
-  return `Entre el ${formatDate(start)} y el ${formatDate(end)}`;
+  return `${formatShortDate(start)} - ${formatShortDate(end)}`;
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+interface CycleCardProps {
+  readonly label: string;
+  readonly value: string;
+  readonly hint: string;
+}
+
+function CycleCard({ label, value, hint }: CycleCardProps) {
+  return (
+    <div className="rounded-3xl border border-white/5 bg-[#1C1C1F] p-3 text-center">
+      <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[#A3A3A3]">
+        {label}
+      </p>
+      <p className="mt-2 truncate text-xl font-bold leading-none tabular-nums text-[#F9F9F9]">
+        {value}
+      </p>
+      <p className="mt-1 truncate text-[10px] font-medium text-[#A3A3A3]">
+        {hint}
+      </p>
+    </div>
+  );
 }
 
 export interface MaintenanceDetailViewProps {
@@ -105,9 +138,9 @@ export function MaintenanceDetailView({ tipo }: MaintenanceDetailViewProps) {
       <>
         <Header title="Mantenimiento" />
         <div className="space-y-4" role="status" aria-label="Cargando detalle">
-          <Skeleton className="h-40 rounded-3xl" />
-          <Skeleton className="h-44 rounded-3xl" />
+          <Skeleton className="h-64 rounded-3xl" />
           <Skeleton className="h-32 rounded-3xl" />
+          <Skeleton className="h-28 rounded-3xl" />
         </div>
       </>
     );
@@ -144,19 +177,73 @@ export function MaintenanceDetailView({ tipo }: MaintenanceDetailViewProps) {
     );
   }
 
-  const { nombre, Icon } = getMaintenanceMeta(tipo);
-  const metric = formatMetric(view);
+  const { nombre } = getMaintenanceMeta(tipo);
   const color = view.estado === "sin-datos" ? MUTED_COLOR : URGENCY_COLOR[view.estado];
-  const progress = urgencyProgress(view.estado);
   const supportsKm = (maintenance.intervalo_km ?? 0) > 0;
   const supportsMeses = (maintenance.intervalo_meses ?? 0) > 0;
+
+  const weeks =
+    view.daysRemaining !== null ? Math.max(0, Math.ceil(view.daysRemaining / 7)) : null;
+  const weeksCaption = weeks === 1 ? "semana" : "semanas";
+
+  const kmText =
+    view.kmRemaining === null
+      ? "Sin kilometraje estimado"
+      : view.kmRemaining === 0
+        ? "Estás en el límite del intervalo"
+        : `Faltan unos ${NUMBER_FORMAT.format(view.kmRemaining)} km`;
+
+  const kmTarget =
+    maintenance.ultimo_km !== null && (maintenance.intervalo_km ?? 0) > 0
+      ? maintenance.ultimo_km + (maintenance.intervalo_km ?? 0)
+      : null;
+
+  let showRuler = false;
+  let rulerRatio = 0;
+  let rulerStartLabel = "";
+  let rulerEndLabel = "";
+
+  if (maintenance.ultimo_km !== null && kmTarget !== null) {
+    const span = Math.max(1, kmTarget - maintenance.ultimo_km);
+    rulerRatio = clamp((moto.km_actual - maintenance.ultimo_km) / span, 0, 1);
+    rulerStartLabel = `${NUMBER_FORMAT.format(maintenance.ultimo_km)} km`;
+    rulerEndLabel = `${NUMBER_FORMAT.format(kmTarget)} km`;
+    showRuler = true;
+  } else if (maintenance.ultima_fecha !== null && view.dueDate !== null) {
+    const span = Math.max(1, diffDays(maintenance.ultima_fecha, view.dueDate));
+    rulerRatio = clamp(
+      diffDays(maintenance.ultima_fecha, referenceDate) / span,
+      0,
+      1,
+    );
+    rulerStartLabel = formatShortDate(maintenance.ultima_fecha);
+    rulerEndLabel = formatShortDate(view.dueDate);
+    showRuler = true;
+  }
+
+  const progress = Math.round(rulerRatio * 100);
+  const currentMark = Math.round((RULER_MARKS - 1) * rulerRatio);
+
+  const intervalValue =
+    supportsKm && maintenance.intervalo_km !== null
+      ? NUMBER_FORMAT.format(maintenance.intervalo_km)
+      : supportsMeses && maintenance.intervalo_meses !== null
+        ? String(maintenance.intervalo_meses)
+        : "—";
+  const intervalHint = supportsKm
+    ? supportsMeses && maintenance.intervalo_meses !== null
+      ? `km · ${maintenance.intervalo_meses} m`
+      : "km"
+    : supportsMeses
+      ? "meses"
+      : "sin intervalo";
 
   return (
     <>
       <div className="mb-4">
         <Link
           href="/mantenimiento"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[#929894] transition-colors hover:text-[#F5F5F5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1EB1D]"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[#A3A3A3] transition-[color,opacity] duration-150 ease-out hover:text-[#F5F5F5] active:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1EB1D] motion-reduce:transition-none"
         >
           <ArrowLeft size={16} strokeWidth={1.8} aria-hidden="true" />
           Mantenimientos
@@ -165,109 +252,140 @@ export function MaintenanceDetailView({ tipo }: MaintenanceDetailViewProps) {
       <Header title={nombre} />
 
       <div className="space-y-5 pb-4">
-        <GlassCard className="p-6" style={{ borderColor: `${color}33` }}>
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <span
-                className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5"
-                style={{ color }}
-              >
-                <Icon size={24} strokeWidth={1.8} aria-hidden="true" />
-              </span>
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#929894]">Estado</p>
-                <div className="mt-2">
-                  {view.estado === "sin-datos" ? (
-                    <span className="text-sm font-bold text-[#929894]">Sin datos</span>
-                  ) : (
-                    <Badge status={URGENCY_BADGE[view.estado]} />
-                  )}
-                </div>
-              </div>
-            </div>
-            <div className="text-right">
-              <p className="text-3xl font-bold leading-none tabular-nums" style={{ color }}>
-                {metric.value}
-              </p>
-              {metric.unit !== "" && <p className="mt-1 text-xs text-[#929894]">{metric.unit}</p>}
-            </div>
-          </div>
-          <div className="mt-5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-            <div
-              className="h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none"
-              style={{ width: `${progress}%`, backgroundColor: color, boxShadow: `0 0 12px ${color}66` }}
+        <GlassCard
+          className={cn(
+            "p-6",
+            view.estado === "urgente" &&
+              "shadow-[0_20px_60px_-40px_rgba(245,185,66,0.55)]",
+            view.estado === "vencido" &&
+              "shadow-[0_20px_60px_-40px_rgba(255,93,93,0.45)]",
+          )}
+        >
+          <div className="flex flex-col items-center text-center">
+            <ProgressRing
+              progress={progress}
+              color={color}
+              size={220}
+              strokeWidth={12}
+              label={`${weeks ?? 0} ${weeksCaption} restantes`}
+              display={weeks === null ? "—" : String(weeks)}
+              displayClassName="text-6xl"
+              caption={weeks === null ? undefined : weeksCaption}
+              valueText={weeks === null ? "Sin datos" : `${weeks} ${weeksCaption}`}
             />
+            <p className="mt-6 text-lg font-bold text-[#F9F9F9]">
+              {view.dueDate !== null ? formatRange(view.dueDate) : "Sin fecha estimada"}
+            </p>
+            <p className="mt-1 text-sm font-medium text-[#A3A3A3]">{kmText}</p>
           </div>
         </GlassCard>
 
-        <section aria-labelledby="estimate-title" className="space-y-3">
-          <h2 id="estimate-title" className="text-lg font-bold">Estimación</h2>
-          <GlassCard className="p-5">
-            <div className="flex items-start gap-3">
-              <Calendar size={18} className="mt-0.5 shrink-0 text-[#C1EB1D]" aria-hidden="true" />
-              <div>
-                <p className="text-sm text-[#929894]">Fecha estimada</p>
-                <p className="mt-1 text-xl font-bold text-[#F5F5F5]">
-                  {view.dueDate !== null ? formatRange(view.dueDate) : "Sin fecha estimada"}
-                </p>
+        {showRuler ? (
+          <section aria-label="Kilometraje del ciclo">
+            <GlassCard className="p-5">
+              <div
+                className="flex h-6 w-full items-end justify-between"
+                aria-hidden="true"
+              >
+                {Array.from({ length: RULER_MARKS }).map((_, index) => (
+                  <div
+                    key={index}
+                    className={
+                      index === currentMark
+                        ? "h-6 w-[6px] shrink-0 rounded-full bg-[#C1EB1D]"
+                        : "h-4 w-[6px] shrink-0 rounded-full bg-[#A3A3A3]/50"
+                    }
+                  />
+                ))}
               </div>
-            </div>
-            <div className="mt-4 flex items-start gap-3 border-t border-white/10 pt-4">
-              <Gauge size={18} className="mt-0.5 shrink-0 text-[#929894]" aria-hidden="true" />
-              <div>
-                <p className="text-sm text-[#929894]">Km restantes</p>
-                <p className="mt-1 text-xl font-bold text-[#F5F5F5]">
-                  {view.kmRemaining !== null ? `${NUMBER_FORMAT.format(view.kmRemaining)} km` : "—"}
-                </p>
+
+              <div
+                role="progressbar"
+                aria-label="Progreso del ciclo de mantenimiento"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={progress}
+                className="mt-1 h-2 w-full rounded-full bg-[#2A2A2A]"
+              >
+                <div
+                  className="h-2 rounded-full bg-[#C1EB1D]"
+                  style={{ width: `${progress}%` }}
+                />
               </div>
-            </div>
-          </GlassCard>
-        </section>
 
-        <section aria-labelledby="cycle-title" className="space-y-3">
-          <h2 id="cycle-title" className="text-lg font-bold">Datos del ciclo</h2>
-          <GlassCard className="divide-y divide-white/10 p-0">
-            <div className="flex items-center justify-between gap-4 px-5 py-4">
-              <span className="text-sm text-[#929894]">Último cambio</span>
-              <span className="text-right text-sm font-semibold text-[#F5F5F5]">
-                {maintenance.ultima_fecha !== null ? formatDate(maintenance.ultima_fecha) : "Sin registro"}
-                {maintenance.ultimo_km !== null ? ` · ${NUMBER_FORMAT.format(maintenance.ultimo_km)} km` : ""}
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-4 px-5 py-4">
-              <span className="text-sm text-[#929894]">Intervalo actual</span>
-              <span className="text-right text-sm font-semibold text-[#F5F5F5]">
-                {[
-                  supportsKm ? `${NUMBER_FORMAT.format(maintenance.intervalo_km ?? 0)} km` : null,
-                  supportsMeses ? `${maintenance.intervalo_meses ?? 0} meses` : null,
-                ]
-                  .filter(Boolean)
-                  .join(" · ") || "—"}
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-4 px-5 py-4">
-              <span className="text-sm text-[#929894]">Ritmo de uso</span>
-              <span className="text-right text-sm font-semibold text-[#F5F5F5]">
-                {data.averageKmPerDay !== null ? `${AVG_FORMAT.format(data.averageKmPerDay)} km/día` : "Sin datos"}
-              </span>
-            </div>
-          </GlassCard>
-        </section>
+              <div className="mt-2 flex items-center justify-between text-xs font-medium">
+                <span className="text-[#A3A3A3]">{rulerStartLabel}</span>
+                <span className="text-[#F9F9F9]">{rulerEndLabel}</span>
+              </div>
+            </GlassCard>
+          </section>
+        ) : null}
 
-        <section aria-labelledby="actions-title" className="space-y-3">
-          <h2 id="actions-title" className="text-lg font-bold">Acciones</h2>
-          <div className="grid gap-3">
-            <PillButton variant="secondary" onClick={() => setIntervalOpen(true)} className="w-full">
-              Ajustar intervalo
-            </PillButton>
-            <PillButton variant="secondary" onClick={() => setSnoozeOpen(true)} className="w-full">
-              Posponer
-            </PillButton>
-            <PillButton onClick={() => setLogOpen(true)} className="w-full">
-              Ya lo hice
-            </PillButton>
+        <section aria-label="Datos del ciclo">
+          <div className="grid grid-cols-3 gap-3">
+            <CycleCard
+              label="Último cambio"
+              value={
+                maintenance.ultima_fecha !== null
+                  ? formatShortDate(maintenance.ultima_fecha)
+                  : "—"
+              }
+              hint={
+                maintenance.ultimo_km !== null
+                  ? `${NUMBER_FORMAT.format(maintenance.ultimo_km)} km`
+                  : "Sin registro"
+              }
+            />
+            <CycleCard label="Intervalo" value={intervalValue} hint={intervalHint} />
+            <CycleCard
+              label="Ritmo"
+              value={
+                data.averageKmPerDay !== null
+                  ? AVG_FORMAT.format(data.averageKmPerDay)
+                  : "—"
+              }
+              hint="km/día"
+            />
           </div>
         </section>
+
+        <div className="grid grid-cols-2 gap-3">
+          <PillButton
+            variant="secondary"
+            onClick={() => setIntervalOpen(true)}
+            className="w-full gap-2 px-3 text-[13px]"
+          >
+            <SlidersHorizontal size={16} strokeWidth={1.9} aria-hidden="true" />
+            Cambiar intervalo
+          </PillButton>
+          <PillButton
+            variant="secondary"
+            onClick={() => setSnoozeOpen(true)}
+            className="w-full gap-2 px-3 text-[13px]"
+          >
+            <Clock size={16} strokeWidth={1.9} aria-hidden="true" />
+            Posponer
+          </PillButton>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setLogOpen(true)}
+          className="relative flex min-h-[68px] w-full items-center justify-center rounded-3xl border border-white/5 bg-[#1C1C1F] p-3 transition-[transform,background-color] duration-150 ease-out hover:bg-[#232327] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1EB1D] motion-reduce:transition-none motion-reduce:active:scale-100"
+        >
+          <span className="absolute left-3 grid h-11 w-11 place-items-center rounded-full bg-[#C1EB1D] text-[#131313]">
+            <Check size={20} strokeWidth={2.2} aria-hidden="true" />
+          </span>
+          <span className="text-base font-semibold text-[#F9F9F9]">Desliza: ya lo hice</span>
+          <span
+            aria-hidden="true"
+            className="absolute right-4 flex items-center text-[#A3A3A3]"
+          >
+            <ChevronRight size={17} strokeWidth={2.2} />
+            <ChevronRight size={17} strokeWidth={2.2} className="-ml-2" />
+            <ChevronRight size={17} strokeWidth={2.2} className="-ml-2" />
+          </span>
+        </button>
       </div>
 
       {logOpen && (

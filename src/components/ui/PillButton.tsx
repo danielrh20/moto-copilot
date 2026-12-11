@@ -23,7 +23,7 @@ export function PillButton({
     <button
       type={type}
       className={cn(
-        "inline-flex min-h-11 items-center justify-center rounded-full px-6 font-bold transition-[transform,background-color,filter] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1EB1D] motion-reduce:transition-none motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex min-h-11 items-center justify-center rounded-full px-6 font-bold transition-[transform,background-color,filter] duration-150 ease-out active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1EB1D] motion-reduce:transition-none motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-50",
         variants[variant],
         className,
       )}

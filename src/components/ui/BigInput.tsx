@@ -44,7 +44,7 @@ export function BigInput({
     <div className="w-full">
       <label
         htmlFor={inputId}
-        className="block text-center text-xs font-semibold uppercase tracking-[0.18em] text-[#929894]"
+        className="block text-center text-xs font-semibold uppercase tracking-[0.18em] text-[#A3A3A3]"
       >
         {label}
       </label>
@@ -65,13 +65,13 @@ export function BigInput({
         aria-describedby={describedBy === "" ? undefined : describedBy}
         aria-invalid={error !== undefined}
         className={cn(
-          "mt-3 w-full border-0 bg-transparent text-center text-5xl font-bold text-[#F5F5F5] outline-none placeholder:text-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C1EB1D] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
+          "mt-3 w-full border-0 bg-transparent text-center text-5xl font-bold text-[#F5F5F5] outline-none placeholder:text-[#A3A3A3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C1EB1D] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
           className,
         )}
         {...props}
       />
       {hint !== undefined && (
-        <p id={hintId} className="mt-2 text-center text-xs text-[#929894]">
+        <p id={hintId} className="mt-2 text-center text-xs text-[#A3A3A3]">
           {hint}
         </p>
       )}

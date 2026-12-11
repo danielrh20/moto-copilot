@@ -12,7 +12,7 @@ export function HeroCard({ view }: HeroCardProps) {
   const { nombre, Icon } = getMaintenanceMeta(view.tipo);
   const metric = formatMetric(view);
   const color =
-    view.estado === "sin-datos" ? "#929894" : URGENCY_COLOR[view.estado];
+    view.estado === "sin-datos" ? "#A3A3A3" : URGENCY_COLOR[view.estado];
 
   return (
     <GlassCard
@@ -28,7 +28,7 @@ export function HeroCard({ view }: HeroCardProps) {
           <Badge status={URGENCY_BADGE[view.estado]} />
         )}
       </div>
-      <p className="mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-[#929894]">
+      <p className="mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-[#A3A3A3]">
         Próximo mantenimiento
       </p>
       <p className="mt-1 text-lg font-bold">{nombre}</p>
@@ -39,7 +39,7 @@ export function HeroCard({ view }: HeroCardProps) {
         )}
       </p>
       {metric.detail !== null && (
-        <p className="mt-3 text-sm text-[#929894]">{metric.detail}</p>
+        <p className="mt-3 text-sm text-[#A3A3A3]">{metric.detail}</p>
       )}
     </GlassCard>
   );

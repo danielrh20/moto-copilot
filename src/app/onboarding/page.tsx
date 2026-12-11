@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { Header } from "@/components/layout/Header";
 import { OnboardingFlow } from "@/features/onboarding/OnboardingFlow";
 import { loadSessionMotoState } from "@/lib/supabase/sessionMoto";
 
@@ -16,9 +15,8 @@ export default async function OnboardingPage() {
   }
 
   return (
-    <main className="min-h-dvh bg-[#0A0A0A] px-5 pb-10 pt-[calc(env(safe-area-inset-top,0px)+5rem)] text-[#F5F5F5]">
+    <main className="min-h-dvh bg-[#131313] px-5 pb-[calc(env(safe-area-inset-bottom,0px)+2rem)] pt-[calc(env(safe-area-inset-top,0px)+2rem)] text-[#F9F9F9]">
       <div className="mx-auto w-full max-w-md">
-        <Header title="Tu moto" />
         <OnboardingFlow isAuthenticated={session.user !== null} />
       </div>
     </main>

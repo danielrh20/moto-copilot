@@ -1,12 +1,14 @@
 "use client";
 
-import { Bell } from "lucide-react";
+import { Bell, Menu } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 
 export interface HeaderProps {
   readonly title: string;
   readonly showBell?: boolean;
+  readonly showMenu?: boolean;
+  readonly bellBadge?: boolean;
   readonly action?: ReactNode;
   readonly className?: string;
 }
@@ -14,6 +16,8 @@ export interface HeaderProps {
 export function Header({
   title,
   showBell = false,
+  showMenu = false,
+  bellBadge = false,
   action,
   className,
 }: HeaderProps) {
@@ -21,7 +25,6 @@ export function Header({
 
   useEffect(() => {
     const update = () => setScrolled(window.scrollY > 8);
-
     update();
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
@@ -37,15 +40,26 @@ export function Header({
         className,
       )}
     >
-      <h1 className="truncate text-xl font-bold">{title}</h1>
-      <div className="flex items-center gap-3">
+      <h1 className="truncate text-[28px] font-bold leading-tight tracking-tight">{title}</h1>
+      <div className="flex items-center gap-2">
         {action}
+        {showMenu && (
+          <span
+            aria-hidden="true"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/5 bg-[#1A1A1A] text-[#A3A3A3]"
+          >
+            <Menu size={18} strokeWidth={1.8} />
+          </span>
+        )}
         {showBell && (
           <span
             aria-hidden="true"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-[#929894]"
+            className="relative flex h-9 w-9 items-center justify-center rounded-full border border-white/5 bg-[#1A1A1A] text-[#A3A3A3]"
           >
-            <Bell size={19} strokeWidth={1.8} />
+            <Bell size={18} strokeWidth={1.8} />
+            {bellBadge && (
+              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#C1EB1D]" />
+            )}
           </span>
         )}
       </div>

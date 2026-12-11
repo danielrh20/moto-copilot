@@ -72,7 +72,7 @@ export default function SplashPage() {
   }, [router]);
 
   return (
-    <main className="relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden bg-[#0A0A0A] px-8 text-[#F5F5F5]">
+    <main className="relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden bg-[#131313] px-8 text-[#F9F9F9]">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-[#C1EB1D]/10 blur-3xl"
@@ -94,7 +94,7 @@ export default function SplashPage() {
         <h1 className="mt-6 text-4xl font-bold leading-tight tracking-tight">
           Tu moto, al día
         </h1>
-        <p className="mt-3 max-w-xs text-sm text-[#929894]">
+        <p className="mt-3 max-w-xs text-sm text-[#A3A3A3]">
           Kilometraje, documentos y mantenimiento en un solo lugar.
         </p>
       </div>

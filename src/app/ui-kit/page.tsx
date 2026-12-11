@@ -28,7 +28,7 @@ export default function UiKitPage() {
             Moto Copilot
           </p>
           <h1 className="text-3xl font-bold">UI Kit</h1>
-          <p className="text-sm text-[#929894]">
+          <p className="text-sm text-[#A3A3A3]">
             Validación visual de componentes base.
           </p>
         </header>
@@ -40,7 +40,7 @@ export default function UiKitPage() {
               label="Progreso de mantenimiento"
             />
             <div className="space-y-1">
-              <p className="text-sm text-[#929894]">Progreso</p>
+              <p className="text-sm text-[#A3A3A3]">Progreso</p>
               <p className="text-lg font-bold">{progress}%</p>
             </div>
           </section>
@@ -75,7 +75,7 @@ export default function UiKitPage() {
           </div>
 
           <div className="border-t border-white/10 pt-6">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#929894]">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#A3A3A3]">
               Estados
             </p>
             <div className="flex flex-wrap gap-2">

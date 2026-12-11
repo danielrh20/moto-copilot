@@ -66,7 +66,7 @@ export function ActionGrid({
           className={`${CARD_BASE} border border-white/10 bg-[#1A1A1A]/70 text-[#F5F5F5] backdrop-blur-xl hover:bg-[#1A1A1A]/90`}
         >
           <div className="flex items-start justify-between gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#929894]">
+            <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#A3A3A3]">
               Mantenimiento
             </span>
             <span aria-hidden="true" className={ARROW_BASE}>
@@ -77,7 +77,7 @@ export function ActionGrid({
             <span className="text-3xl font-bold leading-none tracking-tight tabular-nums">
               {daysValue}
             </span>
-            <span className="text-xs font-semibold text-[#929894]">
+            <span className="text-xs font-semibold text-[#A3A3A3]">
               {daysUnit}
             </span>
           </div>

@@ -16,19 +16,19 @@ export function MileageCard({ currentKm, onUpdate }: MileageCardProps) {
     <GlassCard className="p-5">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#929894]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#A3A3A3]">
             Kilometraje
           </p>
           <p className="mt-3 flex items-baseline gap-2">
             <span className="text-5xl font-bold leading-none tracking-tight tabular-nums">
               {KM_FORMAT.format(currentKm)}
             </span>
-            <span className="text-sm font-semibold text-[#929894]">km</span>
+            <span className="text-sm font-semibold text-[#A3A3A3]">km</span>
           </p>
         </div>
         <span
           aria-hidden="true"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-[#929894]"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-[#A3A3A3]"
         >
           <Gauge size={22} strokeWidth={1.8} />
         </span>

@@ -4,7 +4,7 @@ const ACCENT = "#C1EB1D";
 const BG = "#0A0A0A";
 const CARD = "#151515";
 const TEXT = "#F5F5F5";
-const MUTED = "#929894";
+const MUTED = "#A3A3A3";
 
 function getResend() {
   const key = process.env.RESEND_API_KEY;

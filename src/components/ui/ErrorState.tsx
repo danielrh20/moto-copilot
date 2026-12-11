@@ -30,7 +30,7 @@ export function ErrorState({
         />
       </span>
       <p className="mt-4 font-bold text-[#F5F5F5]">{title}</p>
-      <p className="mt-2 text-sm text-[#929894]">{description}</p>
+      <p className="mt-2 text-sm text-[#A3A3A3]">{description}</p>
       <div className="mt-5">
         <PillButton
           variant="secondary"
