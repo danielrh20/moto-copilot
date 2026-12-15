@@ -237,6 +237,8 @@ export interface Database {
           cedula: string | null;
           telefono: string | null;
           email: string | null;
+          full_name: string | null;
+          notificaciones_activas: boolean;
           updated_at: string;
         };
         Insert: {
@@ -246,6 +248,8 @@ export interface Database {
           cedula?: string | null;
           telefono?: string | null;
           email?: string | null;
+          full_name?: string | null;
+          notificaciones_activas?: boolean;
           updated_at?: string;
         };
         Update: {
@@ -255,6 +259,8 @@ export interface Database {
           cedula?: string | null;
           telefono?: string | null;
           email?: string | null;
+          full_name?: string | null;
+          notificaciones_activas?: boolean;
           updated_at?: string;
         };
         Relationships: [];

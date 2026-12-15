@@ -18,8 +18,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Header } from "@/components/layout/Header";
+import { ModalShell } from "@/components/modals/ModalShell";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -27,6 +28,11 @@ import { Toggle } from "@/components/ui/Toggle";
 import { addDays, diffDays } from "@/domain/maintenance/date";
 import { buildDashboard } from "@/features/dashboard/buildDashboard";
 import { useReferenceDate } from "@/features/dashboard/useReferenceDate";
+import {
+  updateNotificationPreference,
+  updateProfileName,
+} from "@/features/settings/actions";
+import { CACHE_KEYS, revalidateCache } from "@/hooks/cacheKeys";
 import { useKmRecords } from "@/hooks/useKmRecords";
 import { useMaintenanceLogs } from "@/hooks/useMaintenanceLogs";
 import { useMaintenances } from "@/hooks/useMaintenances";
@@ -36,7 +42,7 @@ import { createClient } from "@/lib/supabase/client";
 import { isValidIsoDate } from "@/lib/validation/input";
 import { cn } from "@/lib/utils/cn";
 
-const DAYS = ["Lun", "Mar", "MiÃ©", "Jue", "Vie", "SÃ¡b", "Dom"] as const;
+const DAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"] as const;
 
 const ROW_LAYOUT = "flex w-full items-center gap-3 px-4 py-3.5 text-left";
 const ROW_INTERACTIVE =
@@ -211,7 +217,12 @@ function ProfileSkeleton() {
 }
 
 export function ProfileView() {
-  const [notifications, setNotifications] = useState(true);
+  const [notifications, setNotifications] = useState<boolean | null>(null);
+  const [savingNotifications, setSavingNotifications] = useState(false);
+  const [nameOpen, setNameOpen] = useState(false);
+  const [nameDraft, setNameDraft] = useState("");
+  const [savingName, setSavingName] = useState(false);
+  const [nameError, setNameError] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const referenceDate = useReferenceDate();
@@ -228,7 +239,7 @@ export function ProfileView() {
   }, [notice]);
 
   function showSoon() {
-    setNotice("Pronto podrÃ¡s hacer esto");
+    setNotice("Pronto podrás hacer esto");
   }
 
   const error =
@@ -301,6 +312,60 @@ export function ProfileView() {
     logs.refresh();
   }
 
+  function openNameEditor() {
+    setNameDraft(profile.data?.name ?? "");
+    setNameError(null);
+    setNameOpen(true);
+  }
+
+  async function handleSaveName(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (savingName) return;
+
+    const nextName = nameDraft.trim();
+    if (nextName.length < 2) {
+      setNameError("Ingresa tu nombre");
+      return;
+    }
+
+    setSavingName(true);
+    setNameError(null);
+
+    const formData = new FormData();
+    formData.set("fullName", nextName);
+    const result = await updateProfileName(formData);
+
+    if (!result.ok) {
+      setNameError(result.error);
+      setSavingName(false);
+      return;
+    }
+
+    revalidateCache([CACHE_KEYS.userProfile]);
+    setNameOpen(false);
+    setSavingName(false);
+  }
+
+  async function handleNotificationsChange(next: boolean) {
+    if (savingNotifications) return;
+
+    const previous = notifications ?? profile.data?.notificationsEnabled ?? true;
+    setNotifications(next);
+    setSavingNotifications(true);
+
+    const result = await updateNotificationPreference(next);
+
+    if (!result.ok) {
+      setNotifications(previous);
+      setSavingNotifications(false);
+      setNotice(result.error);
+      return;
+    }
+
+    revalidateCache([CACHE_KEYS.userProfile]);
+    setSavingNotifications(false);
+  }
+
   if (loading) {
     return <ProfileSkeleton />;
   }
@@ -311,7 +376,7 @@ export function ProfileView() {
         <Header title="Perfil" showBell />
         <ErrorState
           title="No se pudo cargar tu perfil"
-          description="Revisa tu conexiÃ³n e intÃ©ntalo de nuevo."
+          description="Revisa tu conexión e inténtalo de nuevo."
           onRetry={refreshAll}
         />
       </>
@@ -331,14 +396,16 @@ export function ProfileView() {
       : 0;
   const overdueCount =
     dashboard?.views.filter((view) => view.urgency === "vencido").length ?? 0;
+  const notificationsValue =
+    notifications ?? profile.data?.notificationsEnabled ?? true;
   const stats: ReadonlyArray<{
     readonly label: string;
     readonly value: number | string;
     readonly Icon: LucideIcon;
   }> = [
-    { label: "MotoScore", value: score ?? "â€”", Icon: Gauge },
+    { label: "MotoScore", value: score ?? "—", Icon: Gauge },
     { label: "Mantenimientos", value: maintenanceCount, Icon: Wrench },
-    { label: "DÃ­as", value: ownedDays, Icon: CalendarDays },
+    { label: "Días", value: ownedDays, Icon: CalendarDays },
   ];
 
   return (
@@ -354,19 +421,19 @@ export function ProfileView() {
           </span>
           <div className="mt-4 flex items-center gap-2">
             <h2 className="text-xl font-bold">{name}</h2>
-              <button
-                type="button"
-                aria-label="Editar nombre"
-                onClick={showSoon}
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/5 text-[#A3A3A3] transition-colors hover:text-[#F5F5F5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1EB1D] motion-reduce:transition-none"
-              >
-                <Pencil size={15} strokeWidth={1.8} aria-hidden="true" />
-              </button>
+            <button
+              type="button"
+              aria-label="Editar nombre"
+              onClick={openNameEditor}
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/5 text-[#A3A3A3] transition-colors hover:text-[#F5F5F5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1EB1D] motion-reduce:transition-none"
+            >
+              <Pencil size={15} strokeWidth={1.8} aria-hidden="true" />
+            </button>
           </div>
           <p className="mt-1 text-sm text-[#A3A3A3]">{email}</p>
         </section>
 
-        <section aria-label="EstadÃ­sticas del perfil">
+        <section aria-label="Estadísticas del perfil">
           <GlassCard className="grid grid-cols-3 divide-x divide-white/10 p-3">
             {stats.map(({ label, value, Icon }) => (
               <div
@@ -470,8 +537,8 @@ export function ProfileView() {
                 {!hasAssessment
                   ? "Sin datos suficientes"
                   : overdueCount === 0
-                    ? "Â¡Moto al dÃ­a!"
-                    : "RevisiÃ³n pendiente"}
+                    ? "¡Moto al día!"
+                    : "Revisión pendiente"}
               </h2>
               <p className="mt-1 text-sm text-[#A3A3A3]">
                 {!hasAssessment
@@ -488,8 +555,8 @@ export function ProfileView() {
           </GlassCard>
         </section>
 
-                <SettingsGroup title="Cuenta">
-          <SettingsRow icon={User} title="Editar nombre" onClick={showSoon} />
+        <SettingsGroup title="Cuenta">
+          <SettingsRow icon={User} title="Editar nombre" onClick={openNameEditor} />
           <SettingsRow icon={Mail} title="Cambiar correo" onClick={showSoon} />
           <SettingsRow icon={Lock} title="Cambiar contraseña" onClick={showSoon} />
         </SettingsGroup>
@@ -501,8 +568,9 @@ export function ProfileView() {
             trailing={
               <Toggle
                 label="Activar notificaciones"
-                checked={notifications}
-                onCheckedChange={setNotifications}
+                checked={notificationsValue}
+                onCheckedChange={handleNotificationsChange}
+                disabled={profile.data === null || savingNotifications}
               />
             }
           />
@@ -521,7 +589,7 @@ export function ProfileView() {
           <SettingsRow icon={Trash2} title="Borrar cuenta" danger onClick={showSoon} />
         </SettingsGroup>
 
-                <button
+        <button
           type="button"
           onClick={handleSignOut}
           disabled={signingOut}
@@ -531,6 +599,52 @@ export function ProfileView() {
           {signingOut ? "Cerrando sesión..." : "Cerrar sesión"}
         </button>
       </div>
+
+      {nameOpen && (
+        <ModalShell
+          title="Editar nombre"
+          titleId="edit-name-title"
+          onClose={() => {
+            if (!savingName) setNameOpen(false);
+          }}
+        >
+          <form className="mt-6 space-y-4" onSubmit={handleSaveName}>
+            <div className="space-y-1.5">
+              <label
+                htmlFor="profile-full-name"
+                className="block text-xs font-semibold uppercase tracking-[0.14em] text-[#A3A3A3]"
+              >
+                Nombre
+              </label>
+              <input
+                id="profile-full-name"
+                name="fullName"
+                type="text"
+                autoComplete="name"
+                maxLength={80}
+                value={nameDraft}
+                onChange={(event) => setNameDraft(event.target.value)}
+                disabled={savingName}
+                className="min-h-12 w-full rounded-2xl border border-white/10 bg-[#131313]/60 px-4 py-3 text-base text-[#F5F5F5] outline-none transition-[border-color,box-shadow] duration-150 ease-out placeholder:text-[#5A5A5A] focus:border-[#C1EB1D]/60 focus:outline focus:outline-2 focus:outline-offset-0 focus:outline-[#C1EB1D] disabled:cursor-not-allowed disabled:opacity-60"
+                placeholder="Tu nombre"
+              />
+              {nameError !== null && (
+                <p role="alert" className="text-xs text-[#FF8A8A]">
+                  {nameError}
+                </p>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              disabled={savingName}
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[#C1EB1D] px-6 font-bold text-black transition-[filter,opacity] duration-150 ease-out hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C1EB1D] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
+            >
+              {savingName ? "Guardando..." : "Guardar"}
+            </button>
+          </form>
+        </ModalShell>
+      )}
 
       {notice !== null && (
         <div
@@ -546,5 +660,3 @@ export function ProfileView() {
     </>
   );
 }
-
-

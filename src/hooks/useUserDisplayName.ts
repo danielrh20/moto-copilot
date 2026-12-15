@@ -1,6 +1,6 @@
 "use client";
 
-import type { UseDataResult } from "./useAsyncData";
+import type { UseDataResult } from "./useCachedData";
 import { useUserProfile } from "./useUserProfile";
 
 export function useUserDisplayName(): UseDataResult<string> {

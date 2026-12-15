@@ -45,6 +45,7 @@ Este archivo evita que los agentes conviertan suposiciones en requisitos.
 25. Flujo de acceso (Fase 1, revisado): splash `/` redirige a `/onboarding` si no hay sesión o si hay sesión sin moto; si hay sesión con moto, redirige a `/home`. `/onboarding` es público para capturar los 4 pasos; en el paso 4 se exige registro/login si no hay sesión y luego se guarda la moto. `/login` se usa para cierre de sesión o acceso directo a rutas protegidas. RLS y autorización server-side siguen siendo la seguridad efectiva.
 26. La moto incorpora `uso` (`diario`, `fines_de_semana`, `ocasional`), columna opcional con `CHECK` en `0003_motos_uso.sql`; el onboarding exige la elección antes de insertar.
 27. Navegación inferior definitiva de Fase 1: Home (`/home`), Historial (`/history`), Mi Moto (`/moto`) y Usuario (`/usuario`, antes `/settings`).
+28. Datos remotos de cliente con `swr`: ventana de frescura de 5 minutos, sin revalidación al enfocar y mutaciones que invalidan claves concretas para evitar skeletons al navegar entre pestañas.
 
 ## Pendiente residual
 - Nombre definitivo, logo y tono de marca.

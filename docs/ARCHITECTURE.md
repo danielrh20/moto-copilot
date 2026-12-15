@@ -93,3 +93,6 @@ Esta estructura es una guía inicial. Si el repositorio ya tiene convenciones ra
 - No añadir librerías de estado global hasta que exista una necesidad demostrada.
 - Definir estrategia de caché/revalidación por caso de uso.
 - Evitar duplicar la misma fuente de verdad entre estado local y servidor.
+- Datos remotos de usuario con `swr` y claves compartidas en `src/hooks/cacheKeys.ts`.
+- Ventana de frescura de 5 minutos mediante `dedupingInterval` (SWR no expone `staleTime`) y `revalidateOnFocus: false`; al remontar una pantalla se usa la caché sin volver a mostrar el skeleton.
+- Tras una mutación, invalidar las claves afectadas con `mutate` para actualizar la caché local sin recargar.

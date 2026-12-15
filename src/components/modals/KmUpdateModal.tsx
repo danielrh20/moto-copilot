@@ -5,6 +5,7 @@ import { ModalShell } from "@/components/modals/ModalShell";
 import { BigInput } from "@/components/ui/BigInput";
 import { PillButton } from "@/components/ui/PillButton";
 import { createKmRecord } from "@/features/mileage/actions";
+import { CACHE_KEYS, revalidateCache } from "@/hooks/cacheKeys";
 import type { MutationField } from "@/lib/forms/mutationResult";
 
 export interface KmUpdateModalProps {
@@ -40,6 +41,11 @@ export function KmUpdateModal({
     const result = await createKmRecord({ fecha, km });
 
     if (result.ok) {
+      revalidateCache([
+        CACHE_KEYS.moto,
+        CACHE_KEYS.kmRecords,
+        CACHE_KEYS.maintenances,
+      ]);
       onSuccess();
       onClose();
       return;

@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback } from "react";
 import type { Database } from "@/types/database.types";
-import { useAsyncData, type UseDataResult } from "./useAsyncData";
+import { CACHE_KEYS } from "./cacheKeys";
+import { useCachedData, type UseDataResult } from "./useCachedData";
 import { useSupabaseClient } from "./useSupabaseClient";
 
 type MaintenanceTypeRow =
@@ -15,22 +15,23 @@ export type UseMaintenanceTypesResult = UseDataResult<
 export function useMaintenanceTypes(): UseMaintenanceTypesResult {
   const client = useSupabaseClient();
 
-  const load = useCallback(async (): Promise<readonly MaintenanceTypeRow[]> => {
-    if (client === null) {
-      throw new Error("Supabase no está configurado");
-    }
+  return useCachedData<readonly MaintenanceTypeRow[]>(
+    CACHE_KEYS.maintenanceTypes,
+    async () => {
+      if (client === null) {
+        throw new Error("Supabase no está configurado");
+      }
 
-    const { data, error } = await client
-      .from("maintenance_types")
-      .select("*")
-      .order("id");
+      const { data, error } = await client
+        .from("maintenance_types")
+        .select("*")
+        .order("id");
 
-    if (error !== null) {
-      throw error;
-    }
+      if (error !== null) {
+        throw error;
+      }
 
-    return data ?? [];
-  }, [client]);
-
-  return useAsyncData(load);
+      return data ?? [];
+    },
+  );
 }

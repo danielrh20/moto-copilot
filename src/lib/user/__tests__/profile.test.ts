@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+﻿import { describe, expect, it } from "vitest";
 import { buildInitials, resolveUserProfile } from "@/lib/user/profile";
 
 describe("resolveUserProfile", () => {
@@ -12,6 +12,7 @@ describe("resolveUserProfile", () => {
       name: "Daniel Rivera",
       email: "daniel@mail.com",
       initials: "DR",
+      notificationsEnabled: true,
     });
   });
 
@@ -42,6 +43,27 @@ describe("resolveUserProfile", () => {
       name: "motociclista",
       email: null,
       initials: "M",
+      notificationsEnabled: true,
+    });
+  });
+
+  it("prefers persisted profile name and notification setting", () => {
+    const profile = resolveUserProfile(
+      {
+        email: "daniel@mail.com",
+        user_metadata: { full_name: "Daniel Auth" },
+      },
+      {
+        full_name: "Daniel Perfil",
+        notificaciones_activas: false,
+      },
+    );
+
+    expect(profile).toEqual({
+      name: "Daniel Perfil",
+      email: "daniel@mail.com",
+      initials: "DP",
+      notificationsEnabled: false,
     });
   });
 });

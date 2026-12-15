@@ -9,6 +9,7 @@ import {
 } from "@/features/dashboard/maintenanceMeta";
 import { createMaintenanceLog } from "@/features/maintenance/actions";
 import { MAINTENANCE_TYPE_IDS } from "@/features/motorcycles/maintenanceTypes";
+import { CACHE_KEYS, revalidateCache } from "@/hooks/cacheKeys";
 import { useMaintenances } from "@/hooks/useMaintenances";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils/cn";
@@ -137,6 +138,11 @@ export function MaintenanceLogModal({
     });
 
     if (result.ok) {
+      revalidateCache([
+        CACHE_KEYS.moto,
+        CACHE_KEYS.maintenances,
+        CACHE_KEYS.maintenanceLogs,
+      ]);
       onSuccess();
       onClose();
       return;

@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback } from "react";
 import { logSupabaseError } from "@/lib/supabase/logError";
+import { CACHE_KEYS } from "./cacheKeys";
 import { loadCurrentMoto, type MotoRow } from "./loadCurrentMoto";
-import { useAsyncData, type UseDataResult } from "./useAsyncData";
+import { useCachedData, type UseDataResult } from "./useCachedData";
 import { useSupabaseClient } from "./useSupabaseClient";
 
 export type UseMotoResult = UseDataResult<MotoRow>;
@@ -11,7 +11,7 @@ export type UseMotoResult = UseDataResult<MotoRow>;
 export function useMoto(): UseMotoResult {
   const client = useSupabaseClient();
 
-  const load = useCallback(async (): Promise<MotoRow> => {
+  return useCachedData<MotoRow>(CACHE_KEYS.moto, async () => {
     if (client === null) {
       const error = new Error("Supabase no está configurado");
       logSupabaseError("useMoto.client", error);
@@ -24,7 +24,5 @@ export function useMoto(): UseMotoResult {
       logSupabaseError("useMoto.load", cause);
       throw cause;
     }
-  }, [client]);
-
-  return useAsyncData(load);
+  });
 }

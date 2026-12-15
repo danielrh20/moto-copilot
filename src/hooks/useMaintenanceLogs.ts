@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback } from "react";
 import type { Database } from "@/types/database.types";
+import { CACHE_KEYS } from "./cacheKeys";
 import { loadCurrentMoto } from "./loadCurrentMoto";
-import { useAsyncData, type UseDataResult } from "./useAsyncData";
+import { useCachedData, type UseDataResult } from "./useCachedData";
 import { useSupabaseClient } from "./useSupabaseClient";
 
 type MaintenanceLogRow =
@@ -16,25 +16,26 @@ export type UseMaintenanceLogsResult = UseDataResult<
 export function useMaintenanceLogs(): UseMaintenanceLogsResult {
   const client = useSupabaseClient();
 
-  const load = useCallback(async (): Promise<readonly MaintenanceLogRow[]> => {
-    if (client === null) {
-      throw new Error("Supabase no está configurado");
-    }
+  return useCachedData<readonly MaintenanceLogRow[]>(
+    CACHE_KEYS.maintenanceLogs,
+    async () => {
+      if (client === null) {
+        throw new Error("Supabase no está configurado");
+      }
 
-    const moto = await loadCurrentMoto(client);
-    const { data, error } = await client
-      .from("maintenance_logs")
-      .select("*")
-      .eq("moto_id", moto.id)
-      .order("fecha", { ascending: false })
-      .order("created_at", { ascending: false });
+      const moto = await loadCurrentMoto(client);
+      const { data, error } = await client
+        .from("maintenance_logs")
+        .select("*")
+        .eq("moto_id", moto.id)
+        .order("fecha", { ascending: false })
+        .order("created_at", { ascending: false });
 
-    if (error !== null) {
-      throw error;
-    }
+      if (error !== null) {
+        throw error;
+      }
 
-    return data ?? [];
-  }, [client]);
-
-  return useAsyncData(load);
+      return data ?? [];
+    },
+  );
 }

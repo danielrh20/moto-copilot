@@ -1,17 +1,14 @@
-"use client";
+﻿"use client";
 
-import { useCallback } from "react";
-import {
-  resolveUserProfile,
-  type UserProfile,
-} from "@/lib/user/profile";
-import { useAsyncData, type UseDataResult } from "./useAsyncData";
+import { resolveUserProfile, type UserProfile } from "@/lib/user/profile";
+import { CACHE_KEYS } from "./cacheKeys";
+import { useCachedData, type UseDataResult } from "./useCachedData";
 import { useSupabaseClient } from "./useSupabaseClient";
 
 export function useUserProfile(): UseDataResult<UserProfile> {
   const client = useSupabaseClient();
 
-  const load = useCallback(async (): Promise<UserProfile> => {
+  return useCachedData<UserProfile>(CACHE_KEYS.userProfile, async () => {
     if (client === null) {
       throw new Error("Supabase no está configurado");
     }
@@ -29,8 +26,16 @@ export function useUserProfile(): UseDataResult<UserProfile> {
       throw new Error("Sesión no válida");
     }
 
-    return resolveUserProfile(user);
-  }, [client]);
+    const { data: profileRow, error: profileError } = await client
+      .from("profiles")
+      .select("full_name, nombre, apellido, email, notificaciones_activas")
+      .eq("id", user.id)
+      .maybeSingle();
 
-  return useAsyncData(load);
+    if (profileError !== null) {
+      throw profileError;
+    }
+
+    return resolveUserProfile(user, profileRow);
+  });
 }
